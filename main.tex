@@ -1,0 +1,1999 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,headheight=14pt,headsep=17pt,footskip=29pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,xcolor,tikz}
+\definecolor{ink}{RGB}{21,68,96}
+\definecolor{oxide}{RGB}{155,71,33}
+\usepackage[colorlinks=true,allcolors=ink,bookmarksnumbered=true,
+  pdftitle={QMA-completeness of uniform XXZ chains and dilute repulsive Fermi-Hubbard chains},
+  pdfauthor={Peiwei Wu and Qian Peng},
+  pdfsubject={Ground energies of open quantum chains with programmable magnetic fields}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\step}[1]{\par\medskip\noindent\textbf{#1.}\enspace\ignorespaces}
+\newcommand{\yes}{\textsc{yes}}
+\newcommand{\no}{\textsc{no}}
+\newcommand{\hist}{T_{\mathrm{hist}}}
+\newcommand{\ii}{\mathrm{i}}
+\DeclareMathOperator{\ran}{ran}
+\DeclareMathOperator{\tr}{tr}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\jot}{4pt}
+\setlength{\parindent}{1.25em}
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=8000
+\raggedbottom
+\makeatletter
+\def\ps@preprint{%
+  \def\@oddhead{\small\itshape P. Wu and Q. Peng\hfill
+    Uniform XXZ and dilute Fermi--Hubbard chains\hfill\normalfont\small\thepage}%
+  \let\@evenhead\@oddhead
+  \let\@oddfoot\@empty\let\@evenfoot\@empty}
+\makeatother
+\pagestyle{preprint}
+
+\title{\vspace{-2.35em}\LARGE\bfseries QMA-completeness of uniform XXZ chains\\[2pt]
+  and dilute repulsive Fermi--Hubbard chains}
+\author{Peiwei Wu\qquad Qian Peng\thanks{Corresponding author. \href{mailto:zxcipo753@gmail.com}{zxcipo753@gmail.com}.}}
+\date{December 26, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8em}
+\begin{abstract}
+We prove QMA-completeness of the ground-energy problem for the open spin-$1/2$
+Fermi--Hubbard chain with unit hopping and any fixed polynomial-time computable
+repulsion $U>0$. The particle number $m$ is specified, the hard instances have
+$m/N\to0$, and the only local controls are magnetic fields of norm at most
+$N^{-1+\eta}$ for any fixed rational $0<\eta\le1$. A finite-volume comparison
+identifies the spin exchange at fixed $U$ by matching a lower energy bound with
+a trial state that extends a singlet across a collision. A staggered magnetic
+field realizes the required spatial confinement.
+
+We also prove QMA-completeness for a uniform $XX+YY+sZZ$ chain with bounded
+vector fields at every fixed polynomial-time computable anisotropy $s$.
+For $s\ge-1$ the fields may lie within $N^{-2+\eta}$ of $-2(1+s)e_z$
+for any fixed rational $0<\eta\le2$. This extends the isotropic results of
+Peng and Wu and includes the XY chain. Both problems have an inverse-polynomial
+promise gap in total energy.
+\end{abstract}
+
+\section{Ground energy on an open chain}\label{sec:main}
+
+How much information can one encode in weak magnetic fields if every bond of a chain
+is fixed? A global rescaling reduces the fields at the cost of changing the bond. We
+keep the physical couplings fixed and vary the separation of the encoded spins.
+For electrons a further difficulty arises. A hop onto an occupied site can lower the
+energy of a spin singlet, but at fixed repulsion the kinetic cost of that double
+occupation can be as large as the gain. Controlling both costs is the main issue in
+the dilute reduction.
+
+\subsection{Problems and results}
+
+The input lists one rational three-vector at each of $N$ sites and rational thresholds
+$a<b$. Write $E(H)=\lambda_{\min}(H)$. The two promised cases are $E\le a$ and
+$E\ge b$, with $b-a$ at least inverse polynomial in $N$. For hardness some fixed
+polynomial suffices. Membership holds for each fixed polynomial. The reductions are
+deterministic polynomial-time many-one reductions. A fixed real coupling is
+polynomial-time computable if it can be approximated within $2^{-q}$ in time
+polynomial in $q$. This includes all fixed rational and real algebraic couplings.
+Section~\ref{sec:effective} explains why an effectiveness assumption matters.
+
+Use Euclidean norms on vectors and operator norms on matrices. Set
+$\sigma=(X,Y,Z)^{\mathsf T}$ with $Z|0\rangle=|0\rangle$ and $e_z=(0,0,1)^{\mathsf T}$.
+In Pauli units the XXZ chain of anisotropy $s$ is
+\begin{equation}\label{eq:xxz}
+ H_s(h)=\sum_{j=1}^{N-1}(X_j X_{j+1}+Y_j Y_{j+1}+s Z_j Z_{j+1})
+                +\sum_{j=1}^N h_j\cdot\sigma_j .
+\end{equation}
+
+\begin{theorem}[Uniform XXZ chain]\label{thm:xxz}
+Fix a polynomial-time computable $s\in\mathbb R$ and an integer
+$d_0\ge4(1+|s|)$. The ground-energy problem for~\eqref{eq:xxz} is QMA-complete
+under the bound $\max_j\|h_j\|_2\le 4d_0+2$. For $s\ge-1$ it is also QMA-complete
+under the restriction
+\[
+ \max_j\|h_j+2(1+s)e_z\|_2\le N^{-2+\eta}
+\]
+for every fixed rational $0<\eta\le2$.
+\end{theorem}
+
+Uniformity refers to the bonds. The fields can vary from site to site. Conjugation
+by $Z$ on alternating sites reverses both transverse exchange signs and preserves
+the field radius about any longitudinal background. In particular, changing $s$
+to $-s$ and applying this conjugation covers the overall negative of the bond
+in~\eqref{eq:xxz}. At $s=0$ the permitted fields are close to $-2e_z$.
+Only at $s=-1$ does the displayed background vanish.
+
+For the spin-$1/2$ Fermi--Hubbard chain let
+$c_x=(c_{x\uparrow},c_{x\downarrow})^{\mathsf T}$ be the annihilation operators and
+$n_{x\alpha}=c_{x\alpha}^{\dagger}c_{x\alpha}$. Write
+\[
+ \begin{aligned}
+ \mathcal H_U(b)={}&
+ -\sum_{x=1}^{N-1}\sum_{\alpha\in\{\uparrow,\downarrow\}}
+ (c^\dagger_{x\alpha}c_{x+1,\alpha}+c^\dagger_{x+1,\alpha}c_{x\alpha})\\
+ &+ U\sum_x n_{x\uparrow}n_{x\downarrow}
+ +\sum_x c_x^\dagger (b_x\cdot\sigma)c_x .
+ \end{aligned}
+\]
+The input also specifies an integer $2\le m\le N$. We minimize in the canonical
+$m$-electron sector, writing $E_m$ for its ground energy. There is no spin constraint.
+
+\begin{theorem}[Dilute repulsive Fermi--Hubbard chain]\label{thm:hub}
+For every fixed polynomial-time computable $U>0$ and fixed rational $0<\eta\le1$,
+the problem for $E_m(\mathcal H_U)$ is QMA-complete with
+\[
+                         \max_x\|b_x\|_2\le N^{-1+\eta}.
+\]
+The hopping is one, and only the magnetic fields vary among sites. The hard family
+satisfies $m/N\to0$.
+\end{theorem}
+
+Thus the fields themselves tend to zero for $\eta<1$. There is no programmable
+chemical potential. At half filling we obtain a separate consequence with
+polynomially growing $U$ in Section~\ref{sec:half}.
+
+\subsection{Relation to earlier work}\label{sec:prior}
+
+Hallgren, Nagaj and Narayanaswami~\cite{HNN} proved hardness for an open chain
+with eight states per site. We use their theorem with the history-length correction
+of Gharibian, Karaiskos and Rudolph~\cite[Sec.~7.2, footnote~3]{GKR}, detailed in
+Section~\ref{sec:source}. The latter authors also obtained hardness for qubit
+chains with XYZ interactions and fields. Their fixed pattern has period thirteen.
+Requiring every bond to be identical removes that freedom.
+
+Peng and Wu~\cite[Theorem~1]{PW} proved both isotropic cases of
+Theorem~\ref{thm:xxz}. Their antiferromagnet is $s=1$ and their ferromagnet becomes
+$s=-1$ after the alternating conjugation. The field centers and radii agree in
+both cases. Their \emph{Uniform XY chain} result gives hardness with polynomially
+bounded fields for
+\begin{equation}\label{eq:xy}
+ K(f)=-\sum_{j=1}^{m-1}(X_jX_{j+1}+Y_jY_{j+1})+\sum_{j=1}^m f_j\cdot\sigma_j.
+\end{equation}
+At $s=0$, Theorem~\ref{thm:xxz} strengthens this intermediate result by confining
+the fields to a ball about $-2e_z$. Transverse fields are allowed. For longitudinal
+fields alone the ordered occupation basis turns~\eqref{eq:xy} into free hopping.
+
+We reproduce the construction of~\cite[Lemmas~3--5]{PW} in
+Sections~\ref{sec:planes}--\ref{sec:encoding} so that the only external hardness
+input is the eight-state theorem. Section~\ref{sec:xxz} extends the field construction
+of~\cite[Lemma~2]{PW}. When $s\ge-1$ the extra density interaction relative to
+$s=-1$ is positive and its compression is quadratic in the transmitted amplitude.
+When $s<-1$ even a single doubly occupied bond can have negative energy in that
+construction. A steeper spatial profile restores a positive bound on every bond.
+
+For electrons, Schuch and Verstraete~\cite{SV} used a two-dimensional lattice with
+magnetic fields and large repulsion. Their superexchange argument applies to our
+half-filled consequence once one starts from the spin path of~\cite{PW}.
+On a one-dimensional lattice, Basak and Pu~\cite{BP} derived exchange coefficients
+for spatially ordered spins from a spinless fermion state at strong coupling.
+Related contact formulas arise for confined gases~\cite{V} and in dilute
+Fermi-gas asymptotics~\cite{ARS}. In Theorem~\ref{thm:hub}, $U$ stays fixed as
+the gas becomes dilute. We must resolve the exchange on a finite path to a
+prescribed relative accuracy and produce the confinement using magnetic fields alone.
+
+\subsection{Two uses of an adjacent determinant}
+
+For the XXZ reduction, place the logical modes far apart. Transmission between
+successive centers gives a transverse coupling of order $\tau$. A determinant of two
+adjacent rows bounds the probability of simultaneous occupation by $\tau^2/4$,
+uniformly over the encoded space. The resulting density term is small even on the
+scale of the logical interaction.
+
+For electrons the same kind of determinant produces the interaction we wish to
+retain. Fill the lowest $m$ spatial orbitals once and attach a spin string to the
+ordered positions. Hopping into a double occupation measures the singlet component
+of two consecutive spins. A bound on the associated current controls the determinant
+even near parallel rows. We then extend the double amplitude over a short interval
+of relative positions to reduce its kinetic cost. Finally a staggered magnetic field
+produces the shallow wells used to separate the orbitals.
+
+In the direction of the reduction the spin simulations are
+\[
+ H_8 \xrightarrow{\text{Lemma~\ref{lem:encoding}}} \mathrm{XYZ}
+ \xrightarrow{\text{Lemma~\ref{lem:rank}}} \text{rank at most two}
+ \xrightarrow{\text{Lemma~\ref{lem:xy}}} \text{uniform XY}
+ \xrightarrow{\text{Lemma~\ref{lem:xxz}}} H_s .
+\]
+Section~\ref{sec:decision} composes the thresholds. For the fixed-$U$ result one can
+go directly from the antiferromagnetic case of~\cite{PW} to
+Lemma~\ref{lem:hub} in Section~\ref{sec:hub}. Section~\ref{sec:membership}
+gives membership for both problems.
+
+\step{Comparing ground energies}
+We use the projection lemma of Kempe, Kitaev and Regev~\cite[Lemma~3.1]{KKR}
+in the form with a residual term and restricted coupling from~\cite[Lemma~2.1]{GKR}.
+
+\begin{lemma}\label{lem:comparison}
+In the decomposition into the range of an isometry $J$ and its orthogonal
+complement, write $H=\left(\begin{smallmatrix}A&B^*\\B&C\end{smallmatrix}\right)$.
+If $H$ is Hermitian and $C\ge (E(A)+d)I$ with $d>0$, then
+\begin{equation}\label{eq:block}
+ E(A)-\|B\|^2/d\ \le\ E(H)\ \le\ E(A).
+\end{equation}
+If $P=JJ^*$, $S\ge g(I-P)$, $g>0$, $V=V^*$ and $\Delta g>2\|V\|$, then
+\begin{equation}\label{eq:projection}
+ -\frac{\|VJ\|^2}{\Delta g-2\|V\|}
+ \le E(\Delta S+V)-E(J^*VJ)
+ \le \Delta\|J^*SJ\|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+A unit vector with complementary component of norm $x$ has energy at least
+$E(A)+dx^2-2\|B\|x$. Minimization and restriction to the first block
+give~\eqref{eq:block}. For the lower bound in~\eqref{eq:projection}, replace $S$
+by $g(I-P)$ and use~\eqref{eq:block} with $d=\Delta g-2\|V\|$. The off-diagonal
+norm is at most $\|VJ\|$. For the upper bound test $J$ on a minimizing vector of
+$J^*VJ$.
+\end{proof}
+
+\section{Uniform XXZ exchange at fixed anisotropy}\label{sec:xxz}
+
+For $s=-1$ the construction below is the ferromagnetic comparison of
+\cite[Sec.~2]{PW} in an alternating basis. For $s\ge-1$ the same profiles work
+once the longitudinal background and endpoints are adjusted. We will see directly
+why this choice fails for stronger attraction.
+
+\begin{lemma}[{The XXZ simulation}]\label{lem:xxz}
+Given the chain~\eqref{eq:xy} with $m\ge2$, rational $0<\varepsilon\le1$ and integer $B$ bounding
+the absolute values of the field components, enlarge $B$ if necessary so that $B\ge d_0$ for the
+fixed integer $d_0\ge4(1+|s|)$. For $s\ge-1$ take any integer $k\ge2$, and for $s<-1$ take $k=2$.
+We construct~\eqref{eq:xxz}, a rational scalar $c$ and rational $\mu>0$ with
+\begin{equation}\label{eq:simulate}
+ |E(H_s)+c-\mu E(K)|\le\varepsilon\mu.
+\end{equation}
+The fields have norm at most $4d_0+2$. For $s\ge-1$ they are within $5/k^2$ of $b_s=-2(1+s)e_z$.
+The length is $O(mk\log((m+1)Bk/\varepsilon))$. The output fields are rational. The length,
+$\mu^{-1}$, $|c|$ and the running time are polynomially bounded in input length,
+$B,k,\varepsilon^{-1}$ for each fixed $s$.
+\end{lemma}
+
+\subsection{Positive edge operators and the field background}\label{sec:positive}
+
+Take
+\[
+ A=\left\lceil\log_2(2^{20}(m+1)Bk/\varepsilon)\right\rceil,\quad
+ T=256A,\quad L=k(T+2),\quad N=2L(m+1)+1.
+\]
+Use sites $0,\ldots,N-1$ with centers $c_j=2Lj$, $1\le j\le m$. Between consecutive centers orient
+both arms toward their common midpoint. Each outermost arm runs from a center to the end of the
+chain, a distance $2L$. For $s\ge-1$, on a length-$L$ arm assign to edge $i$ in the outward
+direction
+\[
+ r_i=1-\frac{\min(i,L+1-i,k)}{k^2},\qquad
+ w_0=1,\quad w_i=\prod_{a=1}^i r_a,\quad p=w_L.
+\]
+These ratios lie in $[1/2,1)$ and consecutive ratios differ by at most $1/k^2$. For $s<-1$ instead
+set every $r_i=1/d_0$ and define $w_i,p$ by the same products. This steeper decay protects
+configurations with a pair of neighboring particles even at strong attraction. In both cases on an
+outer arm repeat the full list twice, with $w_{L+i}=p w_i$.
+
+Set $n=(I-Z)/2$ and let $M_{uv}=|10\rangle\langle01|+|01\rangle\langle10|$ on neighboring spins.
+For each directed edge $u\to v$ with assigned ratio $r$, use
+\[
+ F_{uv}=2(rn_u+r^{-1}n_v-M_{uv}),\qquad D_{uv}=F_{uv}+4s n_un_v.
+\]
+Write $F=\sum F_{uv}$ and $D=\sum D_{uv}$. In the single-particle sector the form of $F_{uv}$ is
+$2|x_v-rx_u|^2/r$. On $00$ both operators vanish. On $11$ their eigenvalues are $2(r+r^{-1})$ and
+$2(r+r^{-1})+4s$. Hence
+\begin{equation}\label{eq:comparison}
+ F\ge0,\qquad D\ge (2k^4)^{-1}F,
+\end{equation}
+since for $s\ge-1$ the ratio on $11$ is at least $(1-r)^2/(1+r^2)\ge1/(2k^4)$, and for $s<-1$ it is
+$1-2|s|/(d_0+1/d_0)\ge1/2$.
+
+The extra term $D_{uv}(s)-D_{uv}(-1)=4(s+1)n_un_v$ is positive for $s\ge-1$.
+For $s<-1$, the eigenvalue on $11$ tends to $4(1+s)<0$ as $r\to1$.
+The steep profile avoids this loss of positivity. The edge inequalities sum
+without a disjointness assumption and hence control occupied clusters of every length.
+
+Set $R_{\rm end}=0$ if $s<-1$. For $s\ge-1$ add
+\[
+ R_{\rm end}=2(1+s)(n_0+n_{N-1})\ge0 .
+\]
+The doubled outer arms suppress leakage from these endpoint corrections. The two-spin part of
+$D_{uv}$ is $-XX-YY+sZZ$. Its fields along $Z$ at the tail and head are $-s-r$ and $-s-r^{-1}$,
+respectively, and its scalar is $s+r+r^{-1}$. Conjugate at the end by $Z$ on the odd sites to get
+$XX+YY+sZZ$, transforming all fields accordingly.
+
+For $s<-1$ every unprogrammed field has norm at most $2(|s|+d_0)$. Now suppose $s\ge-1$. Before the
+programming fields below, every field is within $3/k^2$ of $b_s$. Indeed, at a center the deviation
+is $2/k^2$, and at a midpoint it is $2/(k^2-1)$. At an ordinary point put $d_i=1-r_i$. The absolute
+deviation is
+$|d_i-d_{i+1}+d_i^2/(1-d_i)|\le3/k^2$, also at a repeat of the list. At each outer end the
+deviation is $1/(k^2-1)$ after the endpoint correction.
+
+\subsection{Exact single-particle extension}\label{sec:extension}
+
+Let $h$ be the one-particle matrix of $F$, so $h_{i,i+1}=-2$. Given amplitudes $x\in\mathbb C^m$ on
+the centers, minimize the form of $h$ at those boundary values. Call the extension $Wx$. On a
+length-$L$ arm write the amplitude as $w_i y_i$. The energy becomes
+\[
+ \sum_{i=1}^L 2w_{i-1}w_i |y_i-y_{i-1}|^2.
+\]
+Put $R_i=\sum_{a=1}^i(2w_{a-1}w_a)^{-1}$, $R_0=0$, and $\tau=1/(2R_L)$. Between centers with data
+$x_j,x_{j+1}$, the solution on the arm from $j$ is
+\begin{equation}\label{eq:extension}
+ w_i\left(x_j+\frac{R_i}{2R_L}(x_{j+1}-x_j)\right).
+\end{equation}
+The opposite arm uses the exchanged data. Both have the same midpoint value. On the two outer arms
+the solution is just $w_i x_j$. To verify minimization, the increments of $y$ on the whole segment
+are proportional to the reciprocal conductances by equality in Cauchy--Schwarz. Thus the minimum on
+that segment is $\tau|x_{j+1}-x_j|^2$. There is a unique extension since a zero-energy difference
+vanishing at every center vanishes everywhere. If $C$ inserts amplitudes on the centers and zero
+elsewhere and $\mathcal L$ is the unweighted path Laplacian on $m$ vertices, then
+\begin{equation}\label{eq:response}
+ C^* W=I,\qquad W^*hW=\tau\mathcal L,\qquad hW=C\tau\mathcal L .
+\end{equation}
+The last identity uses stationarity off the centers and the first two identities. We use
+$\|\mathcal L\|\le4$.
+
+Let $G=W^*W\ge I$, $U=WG^{-1/2}$, and $q=I-UU^*$. There is an operator inequality
+\begin{equation}\label{eq:coercive}
+                            h\ge q/(2L^2).
+\end{equation}
+Indeed, for a physical vector $v$ subtract the extension $WC^*v$ to get $z$ vanishing on the
+centers. Its energy is at most that of $v$ by~\eqref{eq:response}. Along each arm, $z_i$ is a sum
+of the differences $z_a-r_a z_{a-1}$ with multipliers at most one in absolute value.
+Cauchy--Schwarz and the length bound $2L$ give $\|z\|^2\le (2L)^2\langle z,hz\rangle/2$ after
+summing the arms. Counting a common midpoint twice only increases the upper estimate. Now
+$\|qv\|\le\|z\|$.
+
+For comparison define $W_0$ by putting $w_i$ at distances $0\le i<L$ on both sides of each center
+in its own column and zero elsewhere. These columns have disjoint ordered supports. Define
+\[
+ g=1+2\sum_{i=1}^{L-1}w_i^2,\qquad U_0=W_0/\sqrt g,\qquad
+ \mu=\tau/(2g).
+\]
+Since $R_i\le i/(2w_i^2)$ and $R_L\ge1/(2d_0p^2)$, each entry of $W-W_0$ has absolute value at most
+$d_0 Lp$ by~\eqref{eq:extension}, including the tails. Both matrices have entries bounded by one.
+Consequently
+\begin{equation}\label{eq:gram}
+ \begin{aligned}
+ \|W-W_0\|&\le BN^2p,& \|G-gI\|&\le2BN^3p,\\
+ \|G^{-1/2}-g^{-1/2}I\|&\le2BN^3p,& \|U-U_0\|&\le3BN^4p .
+ \end{aligned}
+\end{equation}
+For the inverse square root use the scalar mean-value bound on $[1,\infty)$ in an eigenbasis of
+$G$.
+
+The numerical scales satisfy
+\begin{equation}\label{eq:scales}
+ \begin{aligned}
+ d_0^{-2(T+2)}&\le p\le 2^{-T},&
+    p^2/L&\le\tau\le Bp^2,\\
+ p^2/(4L^2)&\le\mu\le Bp^2,&
+    p&\le\frac{\varepsilon}{2^{20}(NB)^{20}} .
+ \end{aligned}
+\end{equation}
+For $s<-1$ the product is exactly the lower bound. For $s\ge-1$, $(1-1/k)^k\ge1/4$ by monotonicity
+for $k\ge2$ (differentiate its logarithm), and at least $kT$ ratios equal $1-1/k$. The bounds on
+$\tau$ follow from those on $R_L$ and $1\le g\le 2L$. Finally $NB\le(2T+5)2^A\le 2^{2A}$ since
+$512A+5\le2^A$ for integers $A\ge20$. Also $2^{20}/\varepsilon\le 2^A$. This proves the last
+inequality without an asymptotic cutoff.
+
+\subsection{Adjacent occupations in all particle sectors}\label{sec:det}
+
+Identify a bit string of weight $a$ with the exterior product of the $a$ occupied site vectors in
+increasing order. For a one-particle isometry $U$ let $\Gamma(U)=\bigoplus_a\bigwedge^a U$. For a
+one-particle operator $h$, let $d\Gamma(h)$ act by the sum of $h$ on each of the factors, with
+value zero on the vacuum. We have $F=d\Gamma(h)$ because hopping to an empty adjacent site crosses
+no occupied site. This also proves the corresponding identity for adjacent hopping on the logical
+chain. Positivity is preserved by $d\Gamma$ since it is the restriction of a sum of positive
+operators on each tensor power when its input is positive.
+
+Use the isometry $J=\Gamma(U)$ from the $m$ logical spins and put $P=JJ^*$. The number operator
+$d\Gamma(q)$ counts particles outside $\ran  U$ and dominates $I-P$. Thus~\eqref{eq:comparison}
+and~\eqref{eq:coercive} imply
+\begin{equation}\label{eq:complement}
+ D+R_{\rm end}\ge \gamma(I-P),\qquad \gamma=1/(4k^4 L^2).
+\end{equation}
+This is a lower bound off the code for the interacting Hamiltonian. It does not require a fixed
+total magnetization.
+
+The free part satisfies
+\begin{equation}\label{eq:free}
+ J^*FJ=d\Gamma(G^{-1/2}\tau\mathcal L G^{-1/2}),\qquad
+ \|FJ\|\le4m\tau .
+\end{equation}
+Indeed~\eqref{eq:response} gives $\|hU\|\le4\tau$. In the antisymmetric tensor realization every
+summand in $FJ$ uses $hU$ once and isometries on the other factors, with at most $m$ summands.
+Compressing uses $U^*hU$. By~\eqref{eq:gram} the error in replacing the compressed operator by
+$(\tau/g)d\Gamma(\mathcal L)$ is at most $16BN^4\tau p$.
+
+For a physical bond $i,i+1$ we claim
+\begin{equation}\label{eq:pair}
+ \|n_i n_{i+1} J\|\le\tau/2,\qquad
+ \|J^*n_i n_{i+1}J\|\le\tau^2/4 .
+\end{equation}
+Write $W_i$ for row $i$. On an outer arm two successive rows are proportional. Between centers
+$j,j+1$ only their two columns occur. The alternating product $W_i\wedge W_{i+1}$ is constant along
+this entire segment, including the midpoint. Indeed, $2W_{i+1}=h_{ii}W_i-2W_{i-1}$ off the centers.
+At the first edge the determinant in columns $j,j+1$ is $\tau/2$ by the off-diagonal entry
+of~\eqref{eq:response}. Right multiplication by $G^{-1/2}$ contracts the norm of an exterior
+product.
+
+Annihilation in a one-particle direction $v$ is interior multiplication on exterior products,
+denoted $a(v)$. Its norm is at most $\|v\|$ by using a basis starting in that direction. The
+product of two annihilations has norm at most the area of their parallelogram, since the component
+in the first direction can be subtracted from the second and $a(v)^2=0$. On $J$ the two site
+annihilations act by the two rows of $U$ on the logical space, followed by $J$, by the formula for
+contraction of a wedge. Their product has norm on each vector equal to the norm of projection onto
+simultaneous occupation. This gives the first bound and squaring gives the second. In
+particular~\eqref{eq:pair} bounds arbitrary superpositions, with no factor exponential in $m$. At a
+physical endpoint the row of $W$ has norm $p^2$, so the same one-row argument gives
+\begin{equation}\label{eq:ends}
+ \|R_{\rm end}J\|\le4Bp^2,\qquad \|J^*R_{\rm end}J\|\le4Bp^4.
+\end{equation}
+
+\subsection{Programming the fields at the centers}\label{sec:program}
+
+Write $d_j$ for the degree of logical vertex $j$. The free compression at the accuracy
+of~\eqref{eq:free} is
+\[
+ \frac{\tau}{g}d\Gamma(\mathcal L)
+   =\mu\left[-\sum_{j=1}^{m-1}(X_jX_{j+1}+Y_jY_{j+1})+2\sum_j d_j n_j\right].
+\]
+Before the alternating conjugation, program the centers with the operator
+\begin{equation}\label{eq:program}
+ \begin{gathered}
+ V=\mu\sum_j\left[
+   \sqrt g(f_j^x X_{c_j}+f_j^yY_{c_j})+f_j^z I
+       -2g(f_j^z+d_j)n_{c_j}\right],\\
+ \|V\|\le10NB\tau .
+ \end{gathered}
+\end{equation}
+To compress spin flips use $J_0=\Gamma(U_0)$. Each column of $U_0$ occupies its own consecutive
+interval, and the intervals are ordered. Thus $J_0$ is the spin tensor product of the maps taking
+$|0\rangle$ to the interval vacuum and $|1\rangle$ to that column's one-particle state, with vacant
+unused sites. Every term in the expansion is already in increasing order. In particular
+$X_{c_j},Y_{c_j},n_{c_j}$ compress to $X_j/\sqrt g,Y_j/\sqrt g,n_j/g$. A spin flip here acts
+directly on the bit string. Replacing it by a fermion annihilator would introduce the parity of all
+earlier occupations. Telescoping tensor powers of the two isometries in~\eqref{eq:gram} gives
+$\|J-J_0\|\le3BN^5p$, so the cost of using $J_0$ for~\eqref{eq:program} is at most $60N^6 B^2\tau
+p$. Its compression exactly cancels the degree term and supplies the logical fields.
+
+Set $H'=D+R_{\rm end}+V$. By~\eqref{eq:scales}, \eqref{eq:free}--\eqref{eq:program},
+\begin{equation}\label{eq:action}
+ \|J^*H'J-\mu K\|\le100N^6 B^2\tau p,\qquad \|H'J\|\le32NB\tau .
+\end{equation}
+For the first bound the density interaction contributes at most $BN\tau^2$ and the ends at most
+$4Bp^4\le4BL\tau p^2$. For the second they contribute at most $2BN\tau$ and $4BL\tau$. On $P^\perp$
+the lower bound is $\gamma-10NB\tau$ by~\eqref{eq:complement}. Since $42NB\tau\le\gamma/2$
+by~\eqref{eq:scales} and $\gamma\ge1/(4N^6)$, inequality~\eqref{eq:block} gives
+\begin{equation}\label{eq:relative}
+ \frac{|E(H')-\mu E(K)|}{\mu}
+ \le 400N^7 B^2p + 32768 N^9 B^2\tau
+ <\varepsilon/2 .
+\end{equation}
+Here $\tau/\mu=2g\le4N$. The last strict inequality follows directly from $\tau\le Bp^2$
+and~\eqref{eq:scales}.
+
+Expand $n=(I-Z)/2$ everywhere, apply the prescribed conjugation, and let $c$ be the sum of all
+identity coefficients. In particular the $j$th term of~\eqref{eq:program} contributes
+$\mu[f_j^z-g(f_j^z+d_j)]$ to $c$, and the endpoint correction contributes $2(1+s)$ when present.
+For nonrational $s$ this ideal scalar and the longitudinal fields may need approximation. Round the
+scalar and fields, including the transverse square-root factors, to rational values with total
+absolute error at most $\varepsilon\mu/4$. The fixed bond itself is unchanged. Before rounding the
+added field has norm at most $10NB\tau$ per center. Both this and the rounding allowance are at
+most $1/k^2$ by~\eqref{eq:scales}. The preceding field estimates and~\eqref{eq:relative} prove the
+claim. Rational products and sums have polynomial bit length, and the other approximations require
+only polynomial precision. The lower bound in~\eqref{eq:scales}, with $T=256A$, shows that the
+scale is inverse polynomial in the stated parameters. This proves
+Lemma~\ref{lem:xxz}.\hfill$\square$
+
+\subsection{Field radius in terms of the physical length}\label{sec:radius}
+
+For the constant bound take $k=2$. For the shrinking radius when $s\ge-1$ put
+$d=\lceil8/\eta\rceil$ and choose $U_*$ to be the least power of two at least
+\[
+ \max\{2^{20}(m+1)B/\varepsilon,\ 2^{12}(d+2)\},\qquad k=U_*^d .
+\]
+Then $A\le(d+1)\log_2 U_*$, and
+$N\le k(2T+5)(m+1)\le k U_*^3$, using $\log_2 U_*\le U_*$. Therefore
+\[
+ N^{2-\eta}/k^2\le U_*^{6-d\eta}\le U_*^{-2}\le1/5.
+\]
+All parameters stay polynomial for fixed $\eta$. Thus $5/k^2\le N^{-2+\eta}$ at every input length.
+
+\section{Different incident planes in a uniform XY chain}\label{sec:planes}
+
+Here and in Sections~\ref{sec:rank} and~\ref{sec:encoding} we give the intermediate
+constructions of~\cite{PW}, retaining their error budgets. For example, the two
+bonds at a spin can call for $X,Y$ on one side and $Y,Z$ on the other. A two-spin
+ground space supplies the third direction. Inserting a further spin in each bond
+then makes the transverse exchange uniform.
+
+An XYZ bond is $xXX+yYY+zZZ$. Its rank is the number of nonzero coordinates. We first record a
+finite-order comparison used here and in Section~\ref{sec:rank}.
+
+\subsection{A simultaneous perturbation estimate}\label{sec:perturb}
+
+Suppose $D\ge Q=I-P$, with $P\ne0$ the kernel projection of $D$. Let
+\[
+ H(t)=D+tV+t^2 W+t^4 C,\qquad PVP=0,
+\]
+where the coefficients are Hermitian. Set $B\ge\max(1,\|V\|,\|W\|,\|C\|)$, $R=(QDQ)^{-1}$ on $Q$,
+$T=RQVP$, $M=QWP$, $A=QVQ$. The Schur complement at zero on $P$ has coefficients
+\begin{equation}\label{eq:schur}
+ \begin{aligned}
+ S_2&=PWP-PVQT,\\
+ S_3&=T^*AT-T^*M-M^*T,\\
+ S_4&=PCP+T^*QWQT-(M-AT)^*R(M-AT).
+ \end{aligned}
+\end{equation}
+For $d=2$, or $d=4$ with $S_2=S_3=0$, one has
+\begin{equation}\label{eq:expansion}
+ |E(t^{-d}H(t))-E(S_d)|\le8(8B)^{d+1}t
+ \quad(0<t\le1/(16B)).
+\end{equation}
+
+Indeed write $G=QH(t)Q$, $F=QH(t)P$ and $S=PH(t)P-PH(t)QG^{-1}F$. Expanding $G^{-1}$ through order
+two gives $R,-RAR,RARAR-RQWQR$, hence~\eqref{eq:schur}. Keep $PH(t)Q$ as an analytic block when $t$
+is complex. On the disk $|t|\le1/(8B)$ the perturbation norm is at most $1/4$, so $\|G^{-1}\|\le2$
+and $\|S\|\le1$. Cauchy's estimate gives $\|S-t^d S_d\|\le2(8Bt)^{d+1}$ and
+$\|S\|\le2(8Bt)^d\le1/2$ at the real $t$ in~\eqref{eq:expansion}. For real $t$ there is an exact
+congruence
+\[
+ H(t)=U^*(S\oplus G)U,\qquad
+ U=\begin{pmatrix}I&0\\G^{-1}F&I\end{pmatrix},\qquad
+ \|U^{\pm1}\|\le1+4Bt.
+\]
+Since $G\ge3I/4$, the least eigenvalue of $S\oplus G$ is $E(S)$. The Rayleigh quotient after
+changing variables lies at its minimum between $E(S)(1+4Bt)^{\pm2}$ in whichever order they occur.
+This follows by using the two norm bounds for the denominator and testing a minimizing vector of
+$S\oplus G$. Thus $|E(H(t))-E(S)|\le12Bt\|S\|$. This proves~\eqref{eq:expansion}.
+
+For any use with error allowance $\xi\in(0,1]$, use an integer $B$ bounding one plus the sum of
+absolute Pauli coefficients in $V,W,C$ and take the largest dyadic power of two satisfying
+\begin{equation}\label{eq:dyadic}
+ t\le\min\{1/(16B),\ \xi/[8(8B)^{d+1}]\}.
+\end{equation}
+In particular $t^{-1}$ is an integer. With disjoint penalized blocks in unique ground states, a
+centered $V$ exciting only one block per summand has zero second-order cross terms between
+different blocks. This follows from the decomposition by excited blocks, which $R$ preserves,
+including when old sites are shared.
+
+\subsection{A two-spin ground space}\label{sec:doublet}
+
+Suppose the left edge uses $X,Y$ and the right edge uses $Y,Z$. One physical spin with XY couplings
+has only two available incident directions. We need boundary observables whose restrictions supply
+three orthogonal directions, with one shared by both sides.
+
+Take $r>1$ given by $r^2+r^{-2}=1+\sqrt5$ and put
+\[
+ a=\frac{2\sqrt2\,r}{1+r^2},\quad b=\frac{1-r^2}{1+r^2},\qquad
+ D_*=2I-XX-YY+a(X_1-X_2)+b(Z_1+Z_2).
+\]
+In the order $00,01,10,11$ form the matrix
+\[
+ W=\begin{pmatrix}0&-r^2\\1&-\sqrt2 r\\1&0\\0&1\end{pmatrix}.
+\]
+Direct multiplication gives $D_*W=0$. Its other eigenvalues are $4(1\pm r/(1+r^2))$, as follows
+from the trace and the trace of the square after removing the two zero roots. The gap is at least
+two. Write $G=W^*W$, $U=WG^{-1/2}$, and $[O]=U^*OU-\tfrac12\tr (U^*OU)I$. On the traceless
+Hermitian matrices use $\langle S,T\rangle=\tr (ST)/2$. Put $D_r=r^4+r^2+1$. The Gram matrix for
+$[X_1],[X_2],[Y_1],[Y_2]$ is
+\begin{equation}\label{eq:axes}
+ \begin{pmatrix}
+ u&v&0&0\\v&u&0&0\\0&0&w&w\\0&0&w&w
+ \end{pmatrix},\qquad
+ \begin{aligned}
+ u&=\frac{(r^4+1)^2}{2D_r^2},\qquad
+ w=\frac{(1+r^2)^2}{2D_r},\\
+ v&=\frac{r^8-2r^6-2r^4-2r^2+1}{2D_r^2}.
+ \end{aligned}
+\end{equation}
+For example, use
+$G=\left(\begin{smallmatrix}2&-\sqrt2r\\-\sqrt2r&(1+r^2)^2\end{smallmatrix}\right)$ and
+$B_O=G^{-1}W^*OW$. Each entry is $\tr (B_OB_{O'})/2-\tr (B_O)\tr (B_{O'})/4$ by similarity. The
+numerator of $v$ divided by $r^4$ equals $z^2-2z-4$ for $z=r^2+r^{-2}$. Hence $v=0$, $u,w>0$ and
+$[Y_1]=[Y_2]$.
+
+To fix the orientation, orthonormalize the columns of $W$ in their displayed order. In the
+resulting basis the centered restrictions of $X_1,X_2,Y_1,Y_2$ are $a_rX+b_rZ,a_rX-b_rZ,c_rY,c_rY$,
+respectively, where
+
+\[
+ a_r=\frac{1-r^2}{\sqrt{2D_r}},\qquad
+ b_r=\frac{r(1+r^2)}{\sqrt2\,D_r},\qquad
+ c_r=\frac{1+r^2}{\sqrt{2D_r}}.
+\]
+Indeed the two basis vectors are $(0,1,1,0)^{\mathsf T}/\sqrt2$ and
+$(-r^2,-r/\sqrt2,r/\sqrt2,1)^{\mathsf T}/\sqrt{D_r}$. Since $v=a_r^2-b_r^2=0$
+and $a_r<0<b_r$, the signed product is
+\[
+ \frac{[X_1]}{\sqrt u}\frac{[Y_1]}{\sqrt w}
+       =\ii\,\frac{[X_2]}{\sqrt u}.
+\]
+A change to the basis given by $U$ preserves this identity. Subtract the compressed
+mean from each physical operator as a scalar, then divide by its length. The left
+representatives of $X,Y$ use $X_1,Y_1$ and the right representatives of $Y,Z$ use
+$Y_2,X_2$. For any other labeling, correct an odd permutation with one sign change
+absorbed in the coefficients. A right-handed Pauli frame is unitarily equivalent
+to the standard one by diagonalizing one direction and fixing the phase of another.
+
+\subsection{From rank-two bonds to identical XY bonds}\label{sec:planar}
+
+\begin{lemma}[{Peng and Wu~\cite[Lemma~3]{PW}}]\label{lem:xy}
+For a rational XYZ path $H$ on $n\ge2$ spins with fields and possible scalar, whose bonds have rank
+at most two, and rational $0<\varepsilon\le1$, one can construct~\eqref{eq:xy} on $m\le4n-1$ spins,
+a positive integer $\ell$ and rational $c_0$ such that
+\begin{equation}\label{eq:xyerror}
+                 |E(H)-\ell E(K)-c_0|\le\varepsilon.
+\end{equation}
+All strengths, $\ell$, $|c_0|$ and the running time are polynomially bounded in the input length,
+an upper bound on the input magnitudes and $\varepsilon^{-1}$.
+\end{lemma}
+
+For each edge choose a coordinate plane containing its nonzero axes, supplementing a rank-one or
+zero edge arbitrarily. At a vertex with just one incident plane, including endpoints, use a single
+spin with that plane identified with physical $X,Y$ by a signed coordinate permutation of
+determinant one. If the two planes differ, use the block of Section~\ref{sec:doublet} with their
+common axis assigned to the shared direction. Every logical field is available using one-site terms
+and a scalar. Every edge is available by multiplying the centered representatives on the facing
+endpoints of its two blocks. Upon expansion this gives fields, scalars and a real $2\times2$
+interaction on physical $X,Y$ with at most one nonzero entry per row and column. This last property
+holds because each logical edge pairs distinct axes with themselves. The penalty inside a doubled
+vertex also has this property.
+
+Let $V$ be the sum of representatives and let $M\ge1$ bound its total absolute coefficient sum. Put
+$\xi=\varepsilon/8$. Use a penalty $\Delta\sum D_*$ over doubled vertices with
+$\Delta=\lceil2M+M^2/\xi\rceil+1$. The tensor product of the codes compresses $V$ exactly to $H$.
+Inequality~\eqref{eq:projection} with $g=1$ gives error at most $\xi$. Skip the penalty if there
+are no doubled vertices.
+
+By local signed permutations of $X,Y$ make every planar edge diagonal with nonpositive entries.
+Indeed, fix the first frame. After fixing the left frame of any edge, permutation of the two right
+axes aligns the nonzero entries, and their signs can then be made negative. Extend each planar
+signed permutation to a rotation of three axes by choosing the sign of $Z$ equal to its planar
+determinant. The basis change applies to the fields as well. This recursion is possible because the
+chain is open.
+
+For $p$ current spins round each nonnegative bond magnitude down to a multiple of a dyadic step
+$\lambda\in(\xi/(8p),\xi/(4p)]$. Replace each now zero bond by $-\lambda XX$. The combined cost is
+$\le3p\lambda<\xi$. Each bond is now $-m_e$ times a planar diagonal matrix with entries $1,\rho_e$
+in either order, $m_e\ge\lambda$ and $0\le\rho_e\le1$.
+
+Insert one spin on every edge. Choose an integer $q\ge1$ least with $2q^2\ge\max_e m_e$ and put
+$d_e=2q^2/m_e$. Write $x_e$ for the planar unit vector along the smaller entry and set
+$u_e=\sqrt{1-\rho_e}\,x_e+\sqrt{\rho_e}\,e_z$. Use
+\[
+ D=\sum_e d_e(I-u_e\cdot\sigma_e)/2,\qquad
+ V_e=-q\sum_{a\in\{X,Y\}}(\sigma_l^a+\sigma_r^a)(\sigma_e^a-u_e^a I)
+\]
+for edge $e=(l,r)$, with $V=\sum V_e$. In the ancillary ground state the real centered covariance
+on $X,Y$ is $I_2-u_{e,\parallel}u_{e,\parallel}^{\mathsf T}$, by the Pauli product rule. Thus the
+cross term in $S_2$ is
+\[
+       -\frac{2q^2}{d_e}(I_2-u_{e,\parallel}u_{e,\parallel}^{\mathsf T}),
+\]
+exactly the required bond. For each end separately, with $V_{e,l}$ its summand, the self term is
+$-\langle V_{e,l}^2\rangle_e/d_e$ where the expectation is over the ancillary ground state. Include
+its negative and the corresponding right correction in $W$ along with the old scalar and fields.
+These are one-site terms and scalars. The different blocks have vanishing cross terms as observed
+after~\eqref{eq:dyadic}.
+
+Use~\eqref{eq:expansion}--\eqref{eq:dyadic} with $d=2,C=0$ and allowance $\xi$. In $t^{-2}H(t)$
+every bond now equals $-(q/t)(XX+YY)$, with no old direct bonds remaining. Round fields and scalar
+with total error at most $\xi$ before dividing the nonscalar terms by $\ell=q/t$. Keep the rounded
+scalar as $c_0$. The total error is at most $4\xi$. The number of sites is $2p-1\le4n-1$. All local
+inversions in~\eqref{eq:axes} use fixed nonzero constants. The grid bounds $d_e$ polynomially,
+and~\eqref{eq:dyadic} preserves polynomial bounds. This proves Lemma~\ref{lem:xy}.\hfill$\square$
+
+\section{Reducing the rank of an XYZ interaction}\label{sec:rank}
+
+\begin{lemma}[{Peng and Wu~\cite[Lemma~4]{PW}}]\label{lem:rank}
+A rational XYZ path with arbitrary fields can be simulated to additive ground-energy error
+$0<\varepsilon\le1$ by a rational rank-at-most-two XYZ path with a scalar. Each edge expands to at
+most seven edges. The strengths and time are polynomial in the input length, an upper bound on the
+input magnitudes and $\varepsilon^{-1}$.
+\end{lemma}
+
+A single polarized spin transmits at most two independent directions at second order. The third
+direction below is obtained from the altered energy of a double excitation. That construction has a
+definite determinant sign, so we first arrange the signs. In the two steps
+use~\eqref{eq:schur}--\eqref{eq:dyadic} with $\xi=\varepsilon/8$.
+
+\subsection{Negative determinant}\label{sec:negative}
+
+For every diagonal bond $J$ with $\det J<0$ introduce a separate pair of spins with
+\[
+ D_e=3YY+ZZ/2-2(Z_1+Z_2)+9I/2.
+\]
+Its even and odd parity blocks in the orders $00,11$ and $01,10$ are
+$\left(\begin{smallmatrix}1&-3\\-3&9\end{smallmatrix}\right)$ and
+$\left(\begin{smallmatrix}4&3\\3&4\end{smallmatrix}\right)$.
+The zero state is $g=(3|00\rangle+|11\rangle)/\sqrt{10}$, with other energies $1,7,10$. Both mean
+spin vectors are $v=(0,0,4/5)$. Let $R_e$ invert $D_e$ off $g$ and vanish on $g$. The real response
+is
+\[
+ K_{ab}=\operatorname{Re}\langle g|\sigma_1^a R_e\sigma_2^b|g\rangle,
+ \qquad K=\operatorname{diag}(-3/35,-27/35,9/250).
+\]
+Parity and reality remove mixed entries. In the odd block the two $X$ vectors are $(1,3),(3,1)$
+divided by $\sqrt{10}$, and the $Y$ vectors are $\ii{}(-1,3),\ii{}(3,-1)$ divided by $\sqrt{10}$.
+The centered $Z$ vectors coincide, with squared length $9/25$ at energy ten.
+
+Use $D=\sum D_e$ and for terminals $l,r$ include in $V$
+\[
+ V_{e,l}+V_{e,r}=\sigma_l^{\mathsf T}(\sigma_1-vI)
+         +(\sigma_2-vI)^{\mathsf T}(-2K)^{-1}J\sigma_r .
+\]
+The two outside matrices have positive determinant. In $S_2$ the cross term is exactly
+$\sigma_l^{\mathsf T}J\sigma_r$. The two self terms $-\langle g|V_{e,i}R_e V_{e,i}|g\rangle$,
+$i=l,r$, are one-site operators. Include their negatives in $W$ together with all original fields,
+the scalar and unchanged bonds. Centering ensures $PVP=0$, and distinct pairs contribute
+independently at this order. Set $C=0$. Formula~\eqref{eq:expansion} now gives the claimed accuracy
+for this step with simulator $t^{-2}H(t)$. The middle bond has rank two. All full-rank bonds left
+in the path have positive determinant.
+
+\subsection{Positive determinant}\label{sec:positive-det}
+
+On the current path of $p$ spins set exchange entries of magnitude below $\xi/(3p)$ to zero at cost
+at most $\xi$. For each remaining full-rank bond $(x,y,z)$ with terminals $l,r$, insert a pair
+$(i,j)$ in that order. Write $v(i)=l,v(j)=r$ and use
+\[
+ \begin{aligned}
+ D&=\sum_i n_i+2\sum_{(i,j)}n_i n_j,\\
+ A_i&=a_i X_{v(i)}+\ii{} b_i Y_{v(i)},\qquad
+ N_i=A_i^*A_i=(a_i^2+b_i^2)I-2a_i b_i Z_{v(i)},\\
+ V&=\sum_i (a_i X_{v(i)}X_i+b_i Y_{v(i)}Y_i),\\
+ W&=\sum_i N_i+\sum_{(i,j)} c_{ij}X_iX_j .
+ \end{aligned}
+\]
+Single subscripts range over the new spins and round-bracket pairs over the inserted pairs. Use
+$c_{ij}=0$ on other pairs. The vacuum is the unique ancillary ground state. A single excitation
+costs one and two excitations cost $d_{ij}=4$ for a designated pair and $2$ otherwise. Put in $C$
+only operators on old spins, as specified below.
+
+The vector of single-excitation entries of $T$ in~\eqref{eq:schur} is $(A_i)_i$. Thus $S_2=0$, and
+parity gives $S_3=0$. The entries of $M-AT$ are the two-excitation amplitudes
+$c_{ij}I-A_iA_j-A_jA_i$ with all other entries zero. On the single-excitation sector $QWQ$ has
+diagonal $\sum_i N_i$ and off-diagonal entries $c_{ij}I$. Consequently
+\begin{equation}\label{eq:fourth}
+ \begin{aligned}
+ S_4-C&=\sum_i A_i^*N_i A_i+\sum_{i<j}F_{ij},\\
+ F_{ij}&=A_i^*N_j A_i+A_j^*N_i A_j+
+       c_{ij}(A_i^*A_j+A_j^*A_i)\\
+ &\hspace{1em}-d_{ij}^{-1}(c_{ij}I-A_iA_j-A_jA_i)^*
+                              (c_{ij}I-A_iA_j-A_jA_i).
+ \end{aligned}
+\end{equation}
+For an undesignated pair on different terminals the positive terms equal $2N_iN_j$ and cancel the
+last term. If the terminal is shared every term acts on that terminal alone. For a designated pair
+the expression reduces to
+\[
+ N_iN_j-c_{ij}^2 I/4+c_{ij}(A_i^*A_j+A_j^*A_i)
+                  +(c_{ij}/2)(A_i A_j+A_i^*A_j^*).
+\]
+Its two-site part in $XX,YY,ZZ$ order is $(3c_{ij}a_i a_j,c_{ij} b_i b_j,4a_i b_i a_j b_j)$. Choose
+\[
+ a_i=b_i=1,\qquad c_{ij}=\sqrt{4xy/(3z)},\qquad
+ a_j=x/(3c_{ij}),\qquad b_j=y/c_{ij}.
+\]
+This square root is positive and the bond is $(x,y,z)$. In $C$ put all unchanged old terms,
+subtracting every scalar and one-site term in~\eqref{eq:fourth}, including the shared-terminal
+terms. Thus $S_4$ is exactly the intended path. No separated old sites need a direct bond in $C$.
+The middle physical edge uses only $ZZ$ and $XX$, and the outside edges use only $XX$ and $YY$.
+
+Apply~\eqref{eq:expansion} at $d=4$. Round the resulting coefficients of $t^{-4}H(t)$ and the
+scalar to rational values with total error at most $\xi$, preserving every zero direction.
+Including the two perturbative steps and truncation the total error is at most $4\xi$. Empty steps
+can be skipped. A former negative-determinant bond now uses at most $3+1+3$ edges. All denominators
+involving a nonzero exchange entry are polynomially controlled by truncation.
+
+\step{Arithmetic in the two simulations} One may keep scalars as sums of local contributions. All
+coefficient formulas per neighborhood have fixed algebraic degree and use a bounded number of
+operations per layer. A global bound in~\eqref{eq:dyadic} or~\eqref{eq:projection} is obtained by
+enclosing the absolute value of each contribution to additive error at most one and summing integer
+upper bounds. Comparisons to grid points can be done exactly by fixed-degree algebraic arithmetic,
+or by isolating roots and testing equality. The degree stays bounded because the path degree and
+the number of layers are fixed and the shared scale choices are rational. In particular there is no
+inversion of an arbitrarily small nonzero rounded bond. Each layer uses polynomially bounded
+magnitudes and polynomial bit length. This proves Lemma~\ref{lem:rank}.\hfill$\square$
+
+\section{Encoding an eight-state chain in an XYZ path}\label{sec:encoding}
+
+\begin{lemma}[{Peng and Wu~\cite[Lemma~5]{PW}}]\label{lem:encoding}
+Let $H_8=\sum_e H_e$ be an open chain on $n\ge2$ eight-state sites, with Hermitian nearest-neighbor
+matrices having rational real and imaginary parts and $\|H_e\|\le1$. Given rational $0<\rho\le1$, a
+rational XYZ path with fields and a scalar on $O(n)$ spins can reproduce $E(H_8)$ to error $\rho$.
+Time and coefficient magnitudes are polynomial in input length and $\rho^{-1}$.
+\end{lemma}
+
+We give the argument because the small probabilities used to read a site lead to large
+coefficients. The weighted blocks, nonnormal moment operator and complex interpolation device are
+from Gharibian, Karaiskos and Rudolph~\cite[Secs.~3--5, especially Lemma~4.1]{GKR}.
+Following~\cite[Sec.~5]{PW}, we add unused occupation levels so that a positive penalty can be
+large while its compression remains small.
+
+\subsection{Occupation spaces}\label{sec:weights}
+
+For a block of $p$ spins with positive square integer weights $w_i$, penalize each adjacent pair by
+the orthogonal projector onto the direction $\sqrt{w_i}|01\rangle-\sqrt{w_{i+1}}|10\rangle$. This
+projector is
+\[
+ \frac{I-Z_i Z_{i+1}}4+
+ \frac{w_i-w_{i+1}}{4(w_i+w_{i+1})}(Z_i-Z_{i+1})
+ -\frac{\sqrt{w_i w_{i+1}}}{2(w_i+w_{i+1})}(X_iX_{i+1}+Y_iY_{i+1}).
+\]
+Let $e_k$ denote the elementary symmetric sums, with $e_0=1$ and zero outside the range, and
+$e_k^{(i)}$ the sums omitting $i$. The simultaneous kernel has orthonormal basis
+\[
+ |k\rangle_w=e_k^{-1/2}\sum_{|S|=k}\left(\prod_{i\in S}\sqrt{w_i}\right)|S\rangle,
+ \qquad 0\le k\le p.
+\]
+Indeed adjacent exchanges connect all strings of a fixed weight and the projectors impose exactly
+the indicated ratios. In this basis the compression of $n_i$ has entries $p_{i,k}=w_i
+e_{k-1}^{(i)}/e_k$ on its diagonal. At an endpoint of weight one the compression of
+$|0\rangle\langle1|=(X+\ii{}Y)/2$ is
+\[
+ F=\sum_{k=0}^{p-1}f_k|k\rangle\langle k+1|,\quad
+ f_k=\frac{e_k^{(i)}}{\sqrt{e_k e_{k+1}}}>0,\quad
+ c_k=\prod_{a=0}^{k-1} f_a^2,\quad c_0=1.
+\]
+Both follow by separating subsets containing $i$.
+
+Map a diagonal $d$ to the polynomial $\sum_k e_k d_k x^k$. The identity and $n_i$ give
+$P(x)=\prod_i(1+w_i x)$ and $w_i x\prod_{j\ne i}(1+w_j x)$. For distinct weights these are a basis
+by evaluation at zero and the roots $-1/w_i$. When both endpoints have weight one and all remaining
+weights are different and larger, remove one duplicate operator and divide the polynomials by
+$1+x$. Applying the distinct-weight argument shows the span is exactly the diagonals satisfying
+\begin{equation}\label{eq:constraint}
+                   \sum_k \ell_k d_k=0,\qquad \ell_k=(-1)^k e_k.
+\end{equation}
+These constructions use only fields and a scalar.
+
+\subsection{Reading an eight-dimensional site}\label{sec:data}
+
+Use a data block of seven unit weights. It encodes the symmetric subspace of dimension eight. At
+each end that faces another site put an auxiliary block of $m_0=127$ spins with weights $j^2$
+numbered outwards from the data. Across an original edge the order will be data, auxiliary, central
+block, auxiliary, data.
+
+Denote by $\bar X,\bar Y,\bar Z$ the compressions of the individual data Pauli matrices, equal to
+those of the collective averages. Set
+\[
+ A=(2+\ii{})I+u_0\bar X+\ii{} v_0\bar Y,\quad
+ u_0=5/4,\quad v_0=3/4,\qquad B_k=(A^*)^k A^k .
+\]
+The $B_k$, $0\le k<64$, are a real basis of the Hermitian $8\times8$ matrices. Indeed
+$(2,\pm1)^{\mathsf T}$ are eigenvectors of $u_0 X+\ii{} v_0Y$ with eigenvalues $\pm1$. Their
+symmetrized sevenfold products $r_j$ with $j$ minus signs are eigenvectors of $A$ of eigenvalues
+$\lambda_j=x_j+\ii{}$, $x_j=3-2j/7$, $0\le j\le7$. All inner products $\langle r_i,r_j\rangle$ are
+positive because the one-spin pairings are five or three. Taking the $(r_i,r_j)$
+matrix element of a relation $\sum_{k=0}^{63} a_k B_k=0$ and dividing by
+$\langle r_i,r_j\rangle$ shows that $\sum_k a_k z^k$ vanishes at every
+$\bar\lambda_i\lambda_j=1+x_i x_j+\ii{}(x_i-x_j)$. The product and difference determine both
+positive numbers, so these are 64 different nodes. The relation is zero.
+
+At one site let $d\in\{1,2\}$ count its auxiliaries and $\Pi_{a,k}$ denote the occupation projector
+on level $k$ of auxiliary $a$. In compressed coordinates use
+\[
+ S(t)=\sum_{a=1}^d(F_a+tA)^*(F_a+tA),\quad
+ L(t)=\sum_{a=1}^d(F_a+tA)^*(I-\Pi_{a,m_0})(F_a+tA).
+\]
+We implement $S$, reserving $L$ for analysis. The auxiliary diagonal $F_a^*F_a$ is available. The
+linear term is implemented at the contact by $X_a(2I+u_0\bar X)+Y_a(I+v_0\bar Y)$ with compressed
+endpoint operators. On the data
+\[
+ A^*A=5I+4u_0\bar X+2v_0\bar Y+u_0^2\bar X^2+v_0^2\bar Y^2
+                    -(2u_0v_0/7)\bar Z .
+\]
+Here the collective averages preserve the symmetric space and $[\bar X,\bar Y]=2\ii{}\bar Z/7$. The
+square $\bar X^2$ is the compression of $I/7+(6/7)X_1X_2$ by symmetry, and likewise for $Y$. This
+realizes every term on the path.
+
+The kernel of $L$ is the image of
+\[
+ T(t)\psi=\sum_{\mathbf k\in\{0,\ldots,m_0\}^d}
+ \frac{(-t)^{|\mathbf k|}}{\sqrt{\prod_a c_{k_a}}}
+ A^{|\mathbf k|}\psi\otimes|\mathbf k\rangle .
+\]
+The equations advance in coordinate $a$ by multiplying by $-tA/f_{k_a}$, consistently in both
+coordinates. Normalize by $W=T(T^*T)^{-1/2}$, using the vacuum term to see $T^*T\ge I$. The
+positive difference $S-L=t^2\sum_a\Pi_{a,m_0}A^*A$ has compression of order $t^{256}$.
+
+Expand $H_e=\sum_{k,l<64}b^e_{kl} B_k\otimes B_l$ over the reals. On the two facing auxiliaries
+prescribe the diagonal table $\Gamma_e$ with values
+\begin{equation}\label{eq:table}
+ g_{kl}^e=b^e_{kl} c_k c_l t^{-2(k+l)}\quad(k,l<64),\qquad
+ g_{kl}^e=0\quad\text{otherwise}.
+\end{equation}
+The reason is that $c_k t^{-2k}W^*\Pi_{a,k}W$ tends to $B_k$. Only the zero occupations on the
+other auxiliaries enter the limit. We quantify the finite error below.
+
+\subsection{Realizing a table of adjacent occupations}\label{sec:table}
+
+Let $D_0=(m_0+1)^2=16384$ and $q=D_0+1$. The central block between the auxiliaries has $q$ spins of
+weights one at both ends and $j^2$ for $2\le j<q$. Its two endpoints have the same lowering
+operator $F_c$. Denote its coefficients by $f'_k,c'_k$, its occupation projectors by $P_k$, and use
+its $\ell_k$ in~\eqref{eq:constraint}.
+
+On either facing auxiliary the compression of $2I+Z_{m_0}$ has eigenvalues
+$a_k=3-2p_{m_0,k}\in[1,3]$. They strictly decrease. To see this write $b_k=e_k^{(m_0)}$ and
+$p_{m_0,k}=w_{m_0}b_{k-1}/(b_k+w_{m_0}b_{k-1})$. The sequence $b$ has $b_k^2>b_{k-1}b_{k+1}$
+throughout its positive support. Starting with $(1)$, convolution with $(1,w)$ changes the
+difference to
+\[
+ b_k^2-b_{k-1}b_{k+1}
+ +w(b_kb_{k-1}-b_{k-2}b_{k+1})+w^2(b_{k-1}^2-b_{k-2}b_k).
+\]
+The middle term is nonnegative by decreasing ratios, and on the new support one of the other two is
+positive, using zero extension.
+
+Set $\beta=\min_{k<m_0}(a_k^2-a_{k+1}^2)/16$. For $0<u\le1$ put
+\[
+ z_{kl}=u(a_k+\ii{}\beta a_l),\qquad \theta_{kl}=a_k^2+\beta^2a_l^2 .
+\]
+All $D_0$ numbers $\theta_{kl}$ are distinct. Changing the first index costs at least
+$16\beta>8\beta^2$, and the second index is distinguished at fixed first index.
+
+Conditional on the neighboring occupations use $z=z_{kl}$, $B(z)=F_c+zI$ and
+\[
+ L_c=B(z)^*(I-P_q)B(z),\qquad
+ S_c=B(z)^*B(z)+\nu_{D_0}P_{D_0}+\nu_q P_q .
+\]
+Choose the two constants nonnegative such that $F_c^*F_c+\nu_{D_0}P_{D_0}+\nu_qP_q$
+satisfies~\eqref{eq:constraint}. If the left side of~\eqref{eq:constraint} for $F_c^*F_c$ is
+$b\ne0$, use $\nu_j=-b/\ell_j$ at the one of $D_0,q$ with opposite sign and set the other to zero.
+If $b=0$ use both zero. This is where two unused levels help.
+
+The contact terms of $S_c$ are obtained from $u(2I+Z_{m_0})X_1$ on the left and $u\beta
+Y_q(2I+Z_{m_0})$ on the right, where each auxiliary operator acts on its own side. The term $|z|^2$
+is the sum of two single-auxiliary diagonals. Thus no control-to-control edge is required. The
+kernel of $L_c$ is spanned by
+\[
+ T_c(z)=\sum_{r=0}^q (-z)^r |r\rangle/\sqrt{c'_r}.
+\]
+Retain the controls and append the normalized vector for their values. This defines an isometry.
+The positive difference $S_c-L_c$ has entries $\nu_{D_0}$ and $\nu_q+|z|^2$ only on the last two
+levels.
+
+For each edge interpolate $\sum_{r=0}^{D_0-1}y_r\theta_{kl}^r=g_{kl}^e$ at the distinct nodes. A
+realizable central readout is
+\[
+ O_e=\sum_{r=0}^{D_0-1} y_r c'_r u^{-2r}
+              (P_r-(\ell_r/\ell_q)P_q).
+\]
+Each parenthesis satisfies~\eqref{eq:constraint}. Its expectation in the normalized vector,
+including the factor $c'_r u^{-2r}$, equals
+\begin{equation}\label{eq:readout}
+ \frac{\theta_{kl}^r-(\ell_r/\ell_q)(c'_r/c'_q)u^{2(q-r)}\theta_{kl}^q}
+      {\sum_{j=0}^q u^{2j}\theta_{kl}^j/c'_j}.
+\end{equation}
+
+\subsection{Explicit bounds and order of compression}\label{sec:scales}
+
+Here all block dimensions are fixed constants. The following finite prescription for a common bound
+avoids limiting choices of parameters. Let $g$ be half the minimum of one and the numbers
+$f_k^2,(f'_k)^2$ of the auxiliary and central blocks. Take $B$ to be the ceiling of
+$32+D_0+q+g^{-1}$ plus integer upper bounds for each of the following sums, rounding up term by
+term. A polynomial matrix is charged the sum of absolute scalar coefficients over entries and
+degrees.
+
+\begin{itemize}
+
+\item Include $T,L,S$ for each $d$, $A^*A$, and $T_c,L_c,S_c$ as polynomials in $u$ for every
+control value.
+\item Include all $c_k,c'_r,\ell_r/\ell_q,\nu_{D_0},\nu_q$ in absolute value.
+\item Include the entrywise absolute sums of the inverse matrices for the basis $B_k\otimes B_l$
+and for the interpolation nodes. For the first take columns in real Hermitian coordinates given by
+the diagonal and real and imaginary parts above the diagonal. For the second take the columns
+$(\theta_{kl}^r)_{kl}$.
+
+\end{itemize}
+
+Put $\Lambda=B^{16}$. Denote sums over sites or edges by $S_a,S_c,\Gamma,O$, respectively, using
+$S_a$ for the sum of the site penalties. Write $W_a$ for the product of the site isometries, $W_c$
+for the isometry appending all central vectors, and $J_0$ for appending their vacua. Operators on
+smaller systems are tensored with identities as necessary. For $0<t,u\le g/B$ we have
+\begin{equation}\label{eq:bounds}
+ \begin{aligned}
+ S_a&\ge g(I-W_aW_a^*),& S_c&\ge g(I-W_cW_c^*),\\
+ \|S_a\|&\le n\Lambda,& \|W_a^*S_a W_a\|&\le n\Lambda t^{256},\\
+ \|\Gamma\|&\le n\Lambda t^{-252},& \|\Gamma W_a\|&\le n\Lambda t^{-126},\\
+ \|W_a^*\Gamma W_a-H_8\|&\le n\Lambda t^2,& \|W_c-J_0\|&\le n\Lambda u,\\
+ \|W_c^*S_c W_c\|&\le n\Lambda u^{2D_0},&
+ \|W_c^*O W_c-\Gamma\|&\le n\Lambda t^{-252}u^2,\\
+ \|O\|&\le n\Lambda t^{-252}u^{-2D_0+2},&
+ \|O W_c\|&\le n\Lambda t^{-252}u^{-D_0+1}.
+ \end{aligned}
+\end{equation}
+
+For the gap bounds, at zero coupling the truncated operators have positive eigenvalues at least
+$2g$. The changes have norm at most $Bt$ or $Bu$ and the kernel dimensions are fixed by the
+recursions. Eigenvalue perturbation gives the local gaps. Full penalties dominate the truncated
+ones. The site operators act on disjoint sites, and fixing the auxiliary occupations makes the
+central penalties act on disjoint blocks. In both cases the sum of the complementary projections
+dominates the complement of the simultaneous kernel.
+
+For a site, $I\le T^*T\le (1+B^2t^2)I$ by orthogonality of occupations. In particular
+$\|(T^*T)^{-1/2}-I\|\le B^2 t^2$ and $\|\Pi_{a,k} W\|\le Bt^k$ by factoring $t^k$ before bounding
+the coefficients. These give the residual estimate for $S_a$. The moment $M_k=c_k
+t^{-2k}W^*\Pi_{a,k}W$ has norm at most $B^3$. Without normalization its difference from $B_k$ is at
+most $B^3t^2$, since every remaining contribution has a further occupation. Normalization costs at
+most $2B^5t^2$. Also $\|B_k\|\le B^3$ by the limit. Since $\sum_{kl}|b^e_{kl}|\le B$ by
+$\|H_e\|\le1$, replacing the product of two moments by $B_k\otimes B_l$ in the table compression
+costs at most $6B^9 t^2$ per edge after summing. Equation~\eqref{eq:table} gives entries bounded by
+$B^3t^{-252}$. On the encoded space the action of the table satisfies
+\[
+ \|\Gamma_e W_a\|\le
+ \sum_{k,l<64}|b^e_{kl}|c_kc_l t^{-2(k+l)}B^2 t^{k+l}\le B^5 t^{-126}.
+\]
+The gain in the power of $t$ is needed for~\eqref{eq:projection}.
+
+For each control value, the normalized central vector has level-$r$ amplitude at most $Bu^r$ in
+absolute value and distance at most $2Bu$ to the vacuum. Telescoping gives the bound on $W_c-J_0$.
+The last two amplitudes give the central residual estimate since $|z|^2\le18$.
+In~\eqref{eq:readout} the denominator lies between one and $1+B^2u^2$ and $\theta_{kl}^j/c'_j\le
+B^2$ by the coefficient bound on $T_c$. Also $c'_r\le1$ as every $f'_k$ is an entry of a
+compression of a norm-one operator. Thus~\eqref{eq:readout} differs from $\theta_{kl}^r$ by at most
+$2B^5u^2$. We have $\sum_r|y_r|\le B^4 t^{-252}$. The parenthesis in $O_e$ has norm at most $2B$
+and norm on the central isometry at most $2B^2u^r$. Multiplication and summation give the remaining
+bounds in~\eqref{eq:bounds}.
+
+In the following inequalities choose first $t$ and then $u$, each the largest power of two
+satisfying its bound.
+\[
+ t\le\frac{\rho g}{64(n\Lambda)^2},\quad M=n\Lambda t^{-253},
+ \qquad u\le\frac{\rho g}{64 M^2},\qquad
+ \Delta_a=t^{-253},\quad\Delta_c=u^{-(2D_0-1)}.
+\]
+For $\Delta_a S_a+\Gamma$, \eqref{eq:projection} has denominator at least $g\Delta_a/2$ because
+$4n\Lambda t\le g$. With~\eqref{eq:bounds} the error relative to $E(H_8)$ is bounded by
+\[
+ 2(n\Lambda)^2 t/g+n\Lambda(t^3+t^2)<\rho/8 .
+\]
+For $\Delta_c S_c+V$, $V=\Delta_a S_a+O$, one has
+\[
+ \|V\|\le 2M u^{-2D_0+2},\quad \|V W_c\|\le 2M u^{-D_0+1},\quad
+ \Delta_c g-2\|V\|\ge\Delta_c g/2 .
+\]
+The compression of $\Delta_a S_a$ differs from its action with appended vacua by at most
+$2Mn\Lambda u$. Consequently~\eqref{eq:projection} and~\eqref{eq:bounds} give total error relative
+to $E(\Delta_a S_a+\Gamma)$ at most
+\[
+ 8 M^2 u/g+n\Lambda u+2Mn\Lambda u+M u^2<\rho/4 .
+\]
+In the physical reduction the central degrees of freedom are thus removed before the site
+auxiliaries.
+
+\subsection{Returning to qubits}\label{sec:qubits}
+
+Let $V_p$ be the physical qubit representatives of $\Delta_c S_c+\Delta_a S_a+O$ specified above.
+Let $D_p$ sum all the adjacent projectors within the blocks. Here is a computable positive lower
+bound $g_p$ on its nonzero spectrum. For each of the three block types, of length $l$ with weights
+$w_i$, take $d_l=\prod_{i<l}(w_i+w_{i+1})$. Multiplying that block Hamiltonian by $d_l$ gives an
+integer matrix of norm at most $d_l l$. The product of its nonzero eigenvalues is at least one by
+the characteristic polynomial. Take $g_p$ to be the minimum of
+\[
+                   d_l^{-1}(d_l l)^{-(2^l-1)}
+\]
+over the three types. The disjoint sum retains this bound. With $M_p\ge1$ an integer bound on the
+absolute coefficient sum of $V_p$, set $\Delta_p=\lceil(2M_p+8M_p^2/\rho)/g_p\rceil$.
+Applying~\eqref{eq:projection} to $\Delta_p D_p+V_p$ costs at most $\rho/8$.
+
+Only the auxiliary-to-central contacts mix Pauli axes. Apply one signed coordinate permutation of
+determinant one to each data block and its auxiliaries, sending old $Z$ alternately to $X$ and $Y$
+as the site index changes. Within a central block send $X,Y$ to the images of its left and right
+neighbors' old $Z$, completing a proper rotation with the remaining signed axis. This preserves
+diagonality within each group and makes all contacts diagonal.
+
+All block operations have fixed dimensions and fixed algebraic constants. The inversions for the
+moments and the interpolation use fixed nonsingular matrices. The linear systems for representing
+diagonals were solved in Section~\ref{sec:weights}. Their coefficients and the powers in the scales
+above are independent of $n$ and $\rho$. Magnitudes and time therefore have polynomial bounds,
+albeit with large constants and exponents. Round physical coefficients and scalar with total error
+at most $\rho/4$, preserving zero coordinates. Together the four errors are less than $\rho$. This
+proves Lemma~\ref{lem:encoding}.\hfill$\square$
+
+\section{The eight-state source and the spin thresholds}\label{sec:decision}
+
+\subsection{The history length in the source gap}\label{sec:source}
+
+We use the open nearest-neighbor chain of Hallgren, Nagaj and
+Narayanaswami~\cite{HNN}. We spell out the normalization, following the correction
+in Gharibian, Karaiskos and Rudolph~\cite[Sec.~7.2, footnote~3]{GKR}. See
+also~\cite[Sec.~6.1]{PW}. Write $\hist=K+1$ for the number of configurations in
+a legal history, where $K$ here is the clock length. The output check acts on a
+single slice. Its expectation in a normalized history is the rejection probability
+divided by $\hist$~\cite[Eq.~(42)]{HNN}. Thus for verifier error $\varepsilon_v$
+the three losses of $1/8$ in~\cite[pp.~744--746, Eqs.~(44), (46), (47)]{HNN} give
+only $(1-\varepsilon_v)/\hist-3/8$. This does not imply the constant lower bound
+printed after Eq.~(47) there.
+
+At each use of the projection estimate~\cite[Eq.~(43)]{HNN}, let $M$ bound the
+norm of the remaining terms, including coefficients already chosen. Choose the
+scaled complementary gap $J$ so that
+\[
+ J>2M+8\hist M^2,\qquad
+ \frac{M^2}{J-2M}\le\frac{1}{8\hist}.
+\]
+Choose the input, propagation and illegal-configuration coefficients in that order.
+The respective lower bounds on $J$ are
+\[
+ \frac{J_{\rm in}}{\hist},\qquad
+ \frac{J_{\rm prop}}{2\hist^2},\qquad J_{\rm pen}.
+\]
+Indeed, a bad initialization is detected on at least one slice. The propagation
+operator on a legal history is unitarily equivalent to a path Laplacian with the
+normalization in~\cite[Eq.~(45)]{HNN}. A forbidden configuration incurs at least
+one penalty. The norm bounds can be taken as sums of local norm bounds. The three
+successive choices therefore have polynomial size. Apply the projections in reverse
+order, starting with the illegal configurations.
+
+When fixing $J_{\rm prop}$, also require $J_{\rm prop}\ge2r_{\max}^2$, where
+$r_{\max}$ is a polynomial upper bound on the lengths of the type-3 walks
+in~\cite[Sec.~6.2, Eq.~(49)]{HNN}. Starting from a penalized end of a walk of
+length $r$ and undoing the propagation unitaries, the unscaled form is at least
+\[
+ \frac12\left(\|x_1\|^2+\sum_{j=2}^r\|x_j-x_{j-1}\|^2\right)
+ \ge \frac{1}{2r^2}\sum_{j=1}^r\|x_j\|^2 .
+\]
+The inequality follows by writing each $x_j$ as a telescoping sum and applying
+Cauchy--Schwarz. Thus the compressed walk costs at least one before the projection
+loss. Take $J_{\rm pen}$ large enough for the same loss estimate in these sectors
+and for $J_{\rm pen}-M\ge1$ on sectors that are entirely penalized. An accepting
+legal history has no energy from the three penalties. For $\varepsilon_v\le1/8$
+we obtain
+\[
+ E_{\rm YES}\le\frac1{8\hist},\qquad
+ E_{\rm NO}\ge\frac7{8\hist}-\frac3{8\hist}=\frac1{2\hist}.
+\]
+
+Collect each one-site term into a neighboring bond. Divide the Hamiltonian and
+both thresholds by twice an integer upper bound, at least one, on the largest
+collected norm. Such a bound follows from entrywise absolute sums. Approximate the
+matrices by rational Hermitian matrices with total norm error at most one eighth
+of the scaled gap. Raise the \yes{} threshold and lower the \no{} threshold by this
+amount. Each bond still has norm at most one. We now have the input of
+Lemma~\ref{lem:encoding} with thresholds $\alpha<\beta$ and inverse-polynomial
+$\delta=\min(1,\beta-\alpha)$. Appending idle sites if necessary ensures $n\ge2$
+and makes the source bounds polynomial in $n$.
+
+\subsection{Composition of the spin reductions}
+
+Apply Lemmas~\ref{lem:encoding}, \ref{lem:rank} and~\ref{lem:xy} in order, each
+with error allowance $\delta/8$. Including all scalar terms yields
+\[
+ |E(H_8)-\ell E(K)-c_0|\le 3\delta/8.
+\]
+Thus the polynomial-field XY problem~\eqref{eq:xy} has thresholds
+$(\alpha+3\delta/8-c_0)/\ell$ and $(\beta-3\delta/8-c_0)/\ell$ separated
+by at least $\delta/(4\ell)$, as in~\cite{PW}.
+
+Use Lemma~\ref{lem:xxz} with $\varepsilon=\delta/(16\ell)$ and $k$ from
+Section~\ref{sec:radius}. Since $E(H_s)+c$ approximates $\mu E(K)$, set
+\[
+ L_*=\ell/\mu,\qquad c_*=c_0+L_*c.
+\]
+The error in source units increases by at most $\ell\varepsilon=\delta/16$, so
+\[
+ |E(H_8)-L_*E(H_s)-c_*|\le 7\delta/16.
+\]
+The rational thresholds
+\[
+ a=\frac{\alpha+7\delta/16-c_*}{L_*},\qquad
+ b=\frac{\beta-7\delta/16-c_*}{L_*}
+\]
+preserve the two cases and satisfy $b-a\ge\delta/(8L_*)$. The scale $L_*$ and the
+length $N\ge n$ are polynomially bounded, so the gap is at least inverse polynomial
+in $N$. This proves the hardness assertion of Theorem~\ref{thm:xxz}. In particular,
+the $s=1$ case with radius one gives the antiferromagnetic spin chain of~\cite{PW}
+with field norms at most five.
+
+\section{Fixed repulsion and magnetic confinement}\label{sec:hub}
+
+Fix $U$ and $\eta$ as in Theorem~\ref{thm:hub}. We now reduce directly from
+the antiferromagnetic chain of Peng and Wu~\cite{PW}. We allow a general field
+bound $B$ to make the dependence of the approximation explicit.
+
+\begin{lemma}[{The fixed-repulsion simulation}]\label{lem:hub}
+Let
+\[
+ \begin{gathered}
+ H_{\rm spin}=\sum_{e=1}^{m-1}\sigma_e\cdot\sigma_{e+1}
+               +\sum_{j=1}^m f_j\cdot\sigma_j,\\
+ m\ge2,\qquad \max_j\|f_j\|_2\le B,\qquad B\ge1.
+ \end{gathered}
+\]
+Given rational data and rational $0<\varepsilon\le1$, we construct the instance in
+Theorem~\ref{thm:hub} and rational $c$ and $\mu_*>0$ satisfying
+\begin{equation}\label{eq:simulation}
+              |E_m(\mathcal H_U)+c-\mu_* E(H_{\rm spin})|
+                        \le \varepsilon\mu_* .
+\end{equation}
+The running time, $N, |c|$ and $\mu_*^{-1}$ are polynomially bounded in the input size,
+$B,\varepsilon^{-1}$ for fixed $U,\eta$.
+\end{lemma}
+
+The spatial construction uses two independent scales. The width $k$ controls the kinetic energy.
+The attenuation $p$ controls the overlap of neighboring wells. Up to factors polynomial in the spin
+problem parameters, the gap to higher spatial orbitals is bounded below on the scale $k^{-2}$, the
+interwell hopping is $p^2 k^{-2}$, and the spin exchange is $p^4 k^{-3}/U$. Before rounding,
+the exchange scale is $\mu=\lambda^2 S/(2U)$ and the energy shift is
+$(2+d)m-E_0+(m-1)\mu$ as in~\eqref{eq:physical}. Here $\lambda$ is the leading hopping amplitude
+between wells, $S$ the squared norm of the contact profile, $E_0$ the energy
+of the filled spatial orbitals, and $d=32/k^2$ a uniform offset.
+The choice below first
+makes $p$ small enough for spatial localization, then makes $k$ large enough that all energy errors
+from the magnetic realization fit below the spin scale. We only need the same exchange on all
+logical edges. This is why the translated contact profiles in~\eqref{eq:contact} suffice.
+
+Two estimates will be needed at this small scale. First, the square of the
+amplitude for producing a double occupation determines a candidate exchange
+energy. Sections~\ref{sec:separation} and~\ref{sec:trial} show that the rest of
+the spectrum cannot lower it appreciably and that a trial vector attains it to
+the required accuracy. Second, removing the scalar potential changes the
+quadratic form by more than the exchange on some vectors. Section~\ref{sec:stagger}
+bounds this change more sharply on the encoded spin space.
+
+\subsection{A positive spatial operator}\label{sec:wells}
+
+Take a fixed integer $u\ge\max(2,U,U^{-1})$. Let $X_*$ be the least power of two at least
+$2^{20}(m+1)(B+1)u/\varepsilon$. In this section use
+\[
+ \begin{gathered}
+ W=X_*^2,\qquad T=1024\log_2 X_*,\qquad k=W^{2\lceil100000/\eta\rceil},\\
+ L=k(T+2),\qquad N=2L(m+1)-1 .
+ \end{gathered}
+\]
+Thus $W\ge2^{40}$, $T+2\le X_*$ (check at $2^{20}$ and double), $L\le Wk$, $N\le W^2 k$ and
+$k^\eta\ge W^{200000}$. In particular $W^{-1}\le\varepsilon$. Here $W$ denotes a number and $k$ is
+a perfect square.
+
+Use physical sites $1,\ldots,N$, with zero boundary values at sites $0,N+1$. Write $\mathcal D$ for
+the Dirichlet difference matrix, diagonal two, adjacent entries $-1$. Use centers $\xi_j=2Lj$ and
+arms as in Section~\ref{sec:xxz}, now including the last edges to the two exterior zero values.
+Choose a smoother taper
+\[
+ \begin{gathered}
+ \theta(t)=3t^2-2t^3,\qquad
+ r_i=1-k^{-1}\theta\big(\min(i,L+1-i,k)/k\big),\\
+ w_0=1,\qquad w_i=\prod_{a=1}^i r_a,\qquad p=w_L .
+ \end{gathered}
+\]
+Repeat the list on the long outer arms. Define $h$ by summing $|z_v-r_i z_u|^2/r_i$ on the outward
+directed edges $u\to v$. In particular
+\begin{equation}\label{eq:spatial}
+ \begin{gathered}
+ h=\mathcal D+\operatorname{diag}(v_x)\ge0,\qquad
+ |v_x|\le 8/k^2,\qquad |v_{x+1}-v_x|\le 100/k^3,\\
+ W^{-1025}\le p\le W^{-512}.
+ \end{gathered}
+\end{equation}
+For the potential bounds put $d_i=1-r_i$. At an ordinary site the excess is
+$d_i-d_{i+1}+d_i^2/(1-d_i)$. First and second differences of the $d_i$ have magnitude at most
+$2/k^2$ and $12/k^3$, using $\theta'(0)=\theta'(1)=0$, $|\theta''|\le6$, and the constant
+continuation at one. At a list junction $d_L=d_1\le3/k^3$ and $d_2\le12/k^3$. A center gives
+$-2d_1$ and a midpoint $2d_L/(1-d_L)$. These formulas give the bounds, including the neighbors of a
+junction. The product bounds follow from $4^{-(T+2)}\le p\le 2^{-T}$ as in~\eqref{eq:scales}.
+
+Let $C$ insert the $m$ center coordinates. Use $A$ for the minimizing extension of those values,
+and let $\mathcal L$ be the $m$-vertex path Laplacian. Write
+\[
+ R_i=\sum_{a=1}^i(w_{a-1}w_a)^{-1},\qquad
+ \tau=(2R_L)^{-1},\qquad \tau_o=R_{2L}^{-1},\qquad
+ g=1+2\sum_{i=1}^{L-1}w_i^2,\qquad \lambda=\tau/g .
+\]
+On the longer arms $R_{2L}=(1+p^{-2})R_L$. The same one-dimensional minimization as
+in~\eqref{eq:extension} gives
+\begin{equation}\label{eq:wells}
+ C^*A=I,\qquad hA=C M,\qquad A^*hA=M,\qquad
+ M=\tau\mathcal L+\tau_o(e_1 e_1^*+e_m e_m^*).
+\end{equation}
+On a long outer arm the multiplier of the center value is $w_i(1-R_i/R_{2L})$. The last $k$ terms
+of $R_L$ are each at least $1/(16p^2)$, since $w_{L-k}\le4p$. Also $R_L\le L/p^2$. The first $k$
+weights are at least $1/4$. In particular
+\begin{equation}\label{eq:conductances}
+ \begin{gathered}
+ k/16\le g\le2L,\qquad p^2/(2L)\le\tau\le8p^2/k,\qquad
+ \tau_o\le2p^2\tau,\\
+ W^{-2060}/k^2\le\lambda\le W^2 p^2/k^2 .
+ \end{gathered}
+\end{equation}
+
+Use the orthonormal real orbitals $u_j(x)=w_{|x-\xi_j|}/\sqrt g$ on $I_j=[\xi_j-L+1,\xi_j+L-1]$ and
+zero elsewhere. Denote the column matrix by $U_0$. They are disjoint and ordered. We will need
+\begin{equation}\label{eq:approx}
+ \|A/\sqrt g-U_0\|\le W^5 p,\qquad
+ \|z-AC^*z\|\le 2L\sqrt{\langle z,hz\rangle}.
+\end{equation}
+For the first bound, $R_i\le i/w_i^2$ and $R_L\ge k/(16p^2)$ imply $w_iR_i/R_L\le16(L/k)p$ for
+$i\le L$. The later outer tail is at most $p$. Each entry error before division is at most
+$16(L/k)p$. Use the Frobenius norm and $Nm/g\le16 W^3$. For the second bound, the difference
+vanishes on centers and has energy at most that of $z$ by~\eqref{eq:wells}. On each arm telescope
+$z_i-r_i z_{i-1}$ for this difference and apply Cauchy--Schwarz as in~\eqref{eq:coercive}.
+
+\subsection{Occupied orbitals and the current across a cut}\label{sec:cut}
+
+Let $\Phi$ have real orthonormal columns spanning the subspace of the lowest $m$ eigenvalues of
+$h$, counted with multiplicity. Set $K=\Phi^*h\Phi$ and $E_0=\tr K$.
+By~\eqref{eq:wells}--\eqref{eq:approx} and min--max,
+\begin{equation}\label{eq:orbitals}
+ \|K\|\le 12\lambda,\qquad E_0\le W^4p^2/k^2,\qquad
+ \lambda_{m+1}(h)\ge(4L^2)^{-1}.
+\end{equation}
+Indeed the trial space is $\ran  A$ with least singular value of $A$ at least $\sqrt{g/2}$. On its
+orthogonal complement the second inequality in~\eqref{eq:approx} bounds the norm itself. There is
+strict separation.
+
+Rotate the real columns so that
+\begin{equation}\label{eq:rotate}
+ \|\Phi-U_0\|\le W^{10}p,\qquad
+ \|K-\lambda\mathcal L\|\le W^{14}p\lambda.
+\end{equation}
+By~\eqref{eq:approx} we can bound $\|\Phi-AC^*\Phi\|$ by $2L\sqrt{12\lambda}\le W^4p$. Thus
+$Z=\sqrt g\, C^*\Phi$ has singular values in $[1-W^6p,1+W^6p]$ by~\eqref{eq:approx} and the
+triangle inequality. Make $Z$ positive by a right orthogonal factor. This gives the first bound and
+$\|A^*\Phi/\sqrt g-I\|\le W^{11}p$. Now $(A^*\Phi/\sqrt g)K=(M/g)Z$ by~\eqref{eq:wells}. Use
+$\|M/g-\lambda\mathcal L\|\le2p^2\lambda$ and the inverse norm at most two. This proof avoids a
+loss proportional to $\sqrt{k}$ at the centers.
+
+Let $\phi_x$ be row $x$ of $\Phi$ viewed as a vector, with zero exterior rows. For a logical edge
+$e$ define a cumulative mass difference $d_e$ and its contact profile $b_e$ by
+\[
+ d_e(i)=\sum_{x\le i}(u_e(x)^2-u_{e+1}(x)^2),\quad
+ b_e(x)=d_e(x-1)+d_e(x),\qquad S=\sum_x b_e(x)^2 .
+\]
+The profiles are translates, so $S$ is independent of $e$ (Figure~\ref{fig:contact}). The $d_e$
+take values in $[0,1]$, $b_e$ is supported between the first site of $I_e$ and last site of
+$I_{e+1}$ inclusive, and
+\begin{equation}\label{eq:contact}
+ 0\le b_e\le2,\quad |\nabla b_e|\le32/k,\qquad k/4\le S\le16L.
+\end{equation}
+Here and below the differences include zero continuation. Between the centers $d_e(i)\ge1/2$ for
+$\xi_e\le i<\xi_{e+1}$, by symmetry, which suffices for the lower bound. The upper bound follows
+from the support length $4L-1$, and the difference uses at most two masses of size $1/g$.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=0.341cm,y=2.2cm,font=\small]
+ \draw[black!22,densely dotted] (10,0.5)--(50,0.5) (10,1)--(50,1);
+ \draw[black!55] (10,1.1)--(10,0)--(50,0);
+ \foreach \x in {10,20,30,40,50}{
+   \draw[black!55] (\x,0)--(\x,-.035) node[below,black] {$\x$};}
+ \foreach \y in {0,0.5,1}{\node[left] at (10,\y) {$\y$};}
+ \node[right] at (50,0) {$x$};
+ \draw[ink,line width=1.15pt] plot coordinates {
+(10,0.000000) (11,0.021007) (12,0.027437) (13,0.044068) (14,0.078342) (15,0.139275)
+(16,0.247601) (17,0.440179) (18,0.706979) (19,0.923401) (20,1.000000) (21,0.923401)
+(22,0.706979) (23,0.440179) (24,0.247601) (25,0.139275) (26,0.078342) (27,0.044068)
+(28,0.027437) (29,0.021007) (30,0.000000)
+ };
+ \draw[ink,line width=1.15pt] plot coordinates {
+(30,0.000000) (31,0.021007) (32,0.027437) (33,0.044068) (34,0.078342) (35,0.139275)
+(36,0.247601) (37,0.440179) (38,0.706979) (39,0.923401) (40,1.000000) (41,0.923401)
+(42,0.706979) (43,0.440179) (44,0.247601) (45,0.139275) (46,0.078342) (47,0.044068)
+(48,0.027437) (49,0.021007) (50,0.000000)
+ };
+ \draw[oxide,line width=1.25pt,dash pattern=on 4pt off 2pt] plot coordinates {
+(10,0.000000) (11,0.001679) (12,0.005550) (13,0.011265) (14,0.021047) (15,0.038438)
+(16,0.069356) (17,0.124320) (18,0.215996) (19,0.346290) (20,0.500000) (21,0.653710)
+(22,0.784004) (23,0.875680) (24,0.930644) (25,0.961562) (26,0.978953) (27,0.988735)
+(28,0.994450) (29,0.998321) (30,1.000000) (31,0.998321) (32,0.994450) (33,0.988735)
+(34,0.978953) (35,0.961562) (36,0.930644) (37,0.875680) (38,0.784004) (39,0.653710)
+(40,0.500000) (41,0.346290) (42,0.215996) (43,0.124320) (44,0.069356) (45,0.038438)
+(46,0.021047) (47,0.011265) (48,0.005550) (49,0.001679) (50,0.000000)
+ };
+ \node[ink,above] at (20,1.03) {$g u_1(x)^2$};
+ \node[ink,above] at (40,1.03) {$g u_2(x)^2$};
+ \node[oxide,above] at (30,1.03) {$b_1(x)/2$};
+\end{tikzpicture}
+\caption{Two disjoint model orbitals and the contact profile on their common
+segment. The dashed curve is obtained by accumulating the difference of the
+two probability masses. It reaches its maximum between the wells, where both
+model densities vanish. Lines join the discrete values for $m=3$, $k=4$, $L=10$
+and $N=79$. These small parameters illustrate the identities only.}
+\label{fig:contact}
+\end{figure}
+
+For all cuts $0\le i\le N$,
+\begin{equation}\label{eq:flux}
+ \left\|\phi_i\wedge\phi_{i+1}-
+       \lambda\sum_{e=1}^{m-1}d_e(i)\, e_e\wedge e_{e+1}\right\|
+                  \le W^{18}p\lambda .
+\end{equation}
+The $e_j$ are the standard orbital vectors. Indeed, $h\Phi=\Phi K$ implies the exact identity
+\[
+ \phi_i\wedge\phi_{i+1}=-\sum_{x\le i}\phi_x\wedge(\phi_x K).
+\]
+To obtain the identity, subtract $\phi_{i-1}\wedge\phi_i$ from $\phi_i\wedge\phi_{i+1}$ using the
+row recurrence. The difference is $-\phi_i\wedge(\phi_iK)$, and the left boundary term vanishes.
+Substitute $U_0,\lambda\mathcal L$ on the right. Each nonzero row then has a single coordinate,
+giving the displayed oriented sum. The substitution error is at most $m(\|K-\lambda\mathcal
+L\|+8\lambda\|\Phi-U_0\|)$ by Cauchy--Schwarz over rows and $\|\Phi\|_F=\|U_0\|_F=\sqrt m$.
+Approximating the two rows separately on the left would lose the small factor $\lambda$. Summing
+the current across a cut preserves it because every term contains $K$.
+
+\subsection{Ordered spins and the amplitude of a double occupation}\label{sec:collision}
+
+Use the $m$-electron exterior power of $\mathbb C^N\otimes\mathbb C^2$. Order modes by site, with
+up before down. Define
+\[
+ F=d\Gamma(h\otimes I_2),\quad D=\sum_x n_{x\uparrow}n_{x\downarrow},
+ \quad \mu=\frac{\lambda^2 S}{2U}.
+\]
+In first quantization $D$ counts equal-position pairs. We have
+\begin{equation}\label{eq:exchange}
+                      W^{-4140}/k^3\le\mu\le W^8p^4/k^3.
+\end{equation}
+On positions $x_1<\dots<x_m$ and spins $\boldsymbol\alpha$ in that order, give $Jz$ the coefficient
+$\det(\Phi_{x_1,\dots,x_m})z_{\boldsymbol\alpha}$, where the subscript selects rows. Set it to zero
+on all double occupations. This is an isometry by Cauchy--Binet. Replacing $\Phi$ by $U_0$ gives
+$J_0$, the product of one electron per orbital in spatial order. Telescoping the exterior powers
+gives $\|J-J_0\|\le mW^{10}p$. The exclusion of double occupations ensures that every allowed
+adjacent hop keeps the spin order and has the spinless sign. The spatial determinant is an exact
+eigenstate of the spinless free Hamiltonian. Thus
+\begin{equation}\label{eq:outgoing}
+ DJ=0,\qquad FJ=E_0J+A_{\rm col},\qquad DA_{\rm col}=A_{\rm col}.
+\end{equation}
+
+Let $s_e$ contract spin coordinates $e,e+1$ with the normalized bra
+$(\langle\uparrow\downarrow|-\langle\downarrow\uparrow|)/\sqrt2$, leaving the other coordinates in
+order. Put $P_e=s_e^*s_e=(I-\sigma_e\cdot\sigma_{e+1})/4$. Whenever $b_e(x)\ne0$ let $J_{e,x}$
+insert a double occupation at $x$ and fill all the orbitals of $U_0$ except $e,e+1$ once, assigning
+the remaining spins in order. This is an isometry because the spectator supports avoid $x$. Use the
+increasing mode order with the pair up then down. Put
+\[
+ A_0=-\sqrt2\lambda\sum_{e,x} b_e(x)J_{e,x}s_e .
+\]
+Omit zero summands. Distinct $x$ give different double sites. At the same $x$, distinct $e$ have
+different occupied spectator intervals after deletion of that double. Consequently
+\begin{equation}\label{eq:double}
+ \begin{gathered}
+ A_0^*A_0=2\lambda^2 S\sum_e P_e,\\
+ \|A_{\rm col}-A_0\|\le W^{24}p\sqrt\mu,\qquad
+ \|A_{\rm col}\|+\|A_0\|\le W^3\sqrt\mu .
+ \end{gathered}
+\end{equation}
+
+\step{Sign and approximation of the collision amplitude} Fix $x$ and $m-2$ distinct spectator
+positions $Y$ avoiding $x$. Write $j=1+\#\{y\in Y:y<x\}$. The outgoing vector at this configuration
+is $-\sqrt2\,s_j z$ times the sum of the two spatial determinants obtained by inserting $x-1,x$ or
+$x,x+1$ into $Y$ in order. Exterior rows outside the interval and determinants with repeated rows
+give zero. In either incoming pair $\uparrow\downarrow$ hops with coefficient $-1$ and
+$\downarrow\uparrow$ with $+1$ by the mode convention. The two inserted rows can be moved to the
+front by an even permutation of sign $(-1)^{2(j-1)}=1$. Hence the two determinants add.
+
+For each of the two determinants the spatial vector over $Y$ is the exterior image under
+$\bigwedge^{m-2}\Phi$ of the signed complementary minors of its two rows, then restricted to $Y$
+avoiding $x$. Complementation here sends $e_i\wedge e_j$ with $i<j$ to the wedge of the remaining
+basis vectors with the sign of the permutation moving $i,j$ to the front. This follows by expansion
+along the first two rows. The map is an isometry, and neighboring indices have positive sign.
+Substituting~\eqref{eq:flux} and then $U_0$ therefore costs at most
+\[
+              W^{18}p\lambda+m^2 W^{10}p\lambda
+\]
+in spatial norm per determinant. The latter bound uses the norm at most $m\lambda$ before the
+second substitution. Multiplication by $s_j$ depending on $Y$ has norm at most one on unit spin
+input, since different $Y$ are orthogonal outputs. In every surviving approximant $j=e$ by the
+support in~\eqref{eq:contact}. Summing both contributions, including $\sqrt2$, and taking the
+square sum over $x$ gives, by $N\le W^2k$, $S\ge k/4$ and $U\le W$,
+
+\[
+ \frac{\|A_{\rm col}-A_0\|}{\sqrt\mu}
+ \le 8W^{3/2}(W^{18}+W^{12})p\le W^{24}p .
+\]
+This proves the second estimate of~\eqref{eq:double} for arbitrary spin superpositions.
+The last follows from the first two.
+
+\step{The candidate spin Hamiltonian}
+
+Define $V$ to be the one-body magnetic field $\mu f_j$ on $I_j$ and zero elsewhere, lifted to $m$
+particles. Then
+\begin{equation}\label{eq:magnetic}
+ \|V\|\le W^2\mu,\quad
+ \|J^*VJ-\mu\sum_j f_j\cdot\sigma_j\|\le W^{15}p\mu.
+\end{equation}
+Indeed the compression by $J_0$ is exact. Define the logical matrix
+\[
+ M_{\rm sp}=\mu\left(H_{\rm spin}-(m-1)I\right).
+\]
+By~\eqref{eq:double}--\eqref{eq:magnetic},
+\begin{equation}\label{eq:logical}
+ \|J^*VJ-U^{-1}A_{\rm col}^*A_{\rm col}-M_{\rm sp}\|
+      \le W^{30}p\mu,\qquad \|M_{\rm sp}\|\le W^3\mu .
+\end{equation}
+Indeed $-A_0^*A_0/U=-4\mu\sum_e P_e=\mu\sum_e(\sigma_e\cdot\sigma_{e+1}-I)$. In particular the
+exchange has antiferromagnetic sign. The matrix in~\eqref{eq:logical} will be justified
+variationally. Replacing an energy denominator by $U$ based only on large repulsion would not be
+valid here.
+
+\subsection{Separation from competing states}\label{sec:separation}
+
+Set $\rho=W^{-8}$, and $G=F+UD+k^{-2}I$. On $y\perp\ran J$ we claim, in quadratic form,
+\begin{equation}\label{eq:separate}
+      F+\rho UD-E_0 I\ \ge\ W^{-50}G.
+\end{equation}
+Separate the component with at least one particle in a higher orbital from the component entirely
+in low orbitals. In the model orbitals $U_0$, every occupation pattern of $m$ particles outside the
+one-per-orbital space has a doubly occupied orbital. The trace estimate below controls the
+possibility that even a small high-orbital component could cancel those double occupations in
+physical space.
+
+First we prove $F+\rho UD\ge W^{-40}k^{-2} I$ there. For a unit counterexample $y$ let $z$ be its
+projection onto the exterior space built from the lowest $m$ spatial orbitals and both spins, and
+$r=y-z$. This projection commutes with $F$. By~\eqref{eq:orbitals},
+\[
+  \|r\|\le2LW^{-20}/k\le W^{-18},\qquad
+  \|D^{1/2}y\|\le W^{-15}/k.
+\]
+Replacing the orbitals $\Phi$ in $z$ by $U_0$ gives $z_0$ of the same norm with $\|z-z_0\|\le
+W^{11}p$. Hence $\|J_0^* z_0\|\le W^{-17}$ by orthogonality to $J$.
+
+We record a discrete trace inequality. On any antisymmetric $m$-particle vector $v$, with
+$\nabla_i$ the zero-extended difference in position coordinate $i$,
+\begin{equation}\label{eq:trace}
+ \|D^{1/2}v\|^2\le
+    2m^2\|v\|\left(\sum_i\|\nabla_i v\|^2\right)^{1/2}.
+\end{equation}
+For one pair fix the other coordinates and spins, and telescope the squared modulus in one
+coordinate up to the position of the other. The result is at most twice the product of the slice
+norm and its difference norm. Apply Cauchy--Schwarz over slices and sum over pairs. Also
+$\sum_i\|\nabla_i v\|^2\le\langle v,Fv\rangle+8m\|v\|^2/k^2$ by~\eqref{eq:spatial}. It follows that
+the square root of the gradient sum for $r$ is at most $W^{-16}/k$ and $\|D^{1/2}r\|\le
+W^{-14}/\sqrt k$.
+
+For the replacement $z-z_0$ we need a factor $k^{-1/2}$ uniformly in $k$. By~\eqref{eq:spatial},
+\eqref{eq:orbitals} and the one-coordinate telescoping estimate, every unit vector in $\ran \Phi$
+has sup norm at most $4/\sqrt k$, and the same holds for $U_0$ by disjointness
+and~\eqref{eq:conductances}. In the first-quantized tensor representation, restricting two
+positions to equality after applying two one-particle maps has norm bounded by the maximum row norm
+of one map times the operator norm of the other. Indeed fix the output of the latter at $x$, use
+the row bound for the former at $x$, and sum squares over $x$. Tensoring the position maps with the
+spin identity preserves the bound. Telescope the $m$ tensor factors from $\Phi$ to $U_0$. In each
+summand apply the row bound to an unchanged member of the pair and use~\eqref{eq:rotate} in
+operator norm for the changed factor, wherever it lies. Summing over pairs gives
+$\|D^{1/2}(z-z_0)\|\le W^{16}p/\sqrt k$.
+
+In the $U_0$ orbital space the compression of $D$ is the sum of orbital double-occupation
+projections weighted by $\sum_x u_j(x)^4\ge1/(2L)$. This follows by applying the two annihilators
+at $x$, since only one orbital has support there. With $m$ particles on $m$ orbitals the
+simultaneous kernel is precisely the one-per-orbital space $J_0$. Hence
+\[
+ \|D^{1/2} z_0\|^2 \ge (\|z_0\|^2-\|J_0^*z_0\|^2)/(2L)\ge1/(4L).
+\]
+On the other hand the triangle inequality gives
+\[
+ \|D^{1/2}z_0\|\le W^{-15}/k+(W^{-14}+W^{16}p)/\sqrt k
+                        <1/(2\sqrt L)
+\]
+by $L\le Wk$. This contradiction proves the first lower bound. Use half of it to pay for $E_0$ and
+$W^{-50}k^{-2}$ by~\eqref{eq:orbitals}, retaining half of $F+\rho UD$ for the other terms
+of~\eqref{eq:separate}.
+
+\subsection{A trial state extending the collision amplitude}\label{sec:trial}
+
+We now prove that the full energy gain in~\eqref{eq:logical} is available at fixed $U$. For every
+unit spin vector $z$ there is $y\perp\ran J$ with
+\begin{equation}\label{eq:trial}
+ \begin{aligned}
+ Dy&=-A_0z/U,&
+ \|y\|^2&\le W^{12}\sqrt{k}\,\mu,\\
+ \langle y,Fy\rangle&\le W^{16}\mu/\sqrt k,&
+ \langle y,Gy\rangle&\le W^{18}\mu.
+ \end{aligned}
+\end{equation}
+The double amplitude alone would have too much kinetic energy. Put $R=\sqrt k$ and extend it in the
+relative coordinate by
+\[
+ \zeta_e(x,x')=\min(b_e(x),b_e(x'))\max(0,1-|x-x'|/R).
+\]
+This symmetric function has diagonal $b_e$ and avoids the spectator intervals in both variables.
+Give the pair its normalized spin singlet. In the normalized first-quantized antisymmetric
+convention the coefficient on the double at $x$ is exactly $b_e(x)$, since the normalized up-down
+determinant there has the same spin singlet. Insert this pair with the remaining orbitals of $U_0$
+carrying spins $s_e z$, placing the pair in its spatial interval. This is the tensor product
+identification of the exterior spaces of disjoint, ordered regions. Equivalently, wedge the
+occupied spectator vectors on the two sides of the pair. Call the result $Y_e$. Then $D Y_e=\sum_x
+b_e(x)J_{e,x}s_e z$.
+
+With the difference norm including the two exterior edges, we obtain
+\[
+ \|\zeta_e\|^2\le 3RS,\qquad
+ \|\nabla_1\zeta_e\|^2+\|\nabla_2\zeta_e\|^2\le W^4 S/R .
+\]
+For the first, sum over $x'$ at each $x$. For the second, a difference changes the minimum by at
+most $32/k$ and the tent by at most $1/R$. There are at most $2(4L+2)(2R+3)$ potentially nonzero
+differences in the two directions, each at most $32/k+2/R$. Apply~\eqref{eq:contact}. Thus the pair
+energy is at most $W^5 S/R$ by~\eqref{eq:spatial}.
+
+For a spectator $u_j$ the difference norm squared is at most $W^2(k^{-2}+p^2/k)$, including the two
+ends of its support. Indeed consecutive uncut weights differ by at most $w_{i-1}/k$ and
+$w_{L-1}\le2p$.
+Consequently each spectator has $h$-energy at most $W^3/k$. Even this weaker bound suffices because
+$R/k=1/R$. The expectation of $F$ on $Y_e$ is the sum of the pair and spectator contributions with
+the corresponding norm factors. Hops changing the particle count in any of the disjoint regions
+have zero expectation, and on a singly occupied spectator orbital the compression is scalar in
+spin. Thus $\langle Y_e,FY_e\rangle\le W^6 S/R$ and $\|Y_e\|^2\le3RS$.
+
+Take $y'=(\sqrt2\lambda/U)\sum_e Y_e$ and $y=(I-JJ^*)y'$. The prescribed double is unchanged.
+Squaring the triangle bounds for the norm and for $F^{1/2}$ costs at most $m^2$ times the largest
+squared bound. The projection adds at most $\sqrt{E_0}\|y'\|$ to the $F^{1/2}$ norm
+by~\eqref{eq:outgoing}. Use $2\lambda^2S/U^2=4\mu/U$, \eqref{eq:orbitals}, and $\langle
+y,Dy\rangle=\|A_0z/U\|^2$ since $Dy$ lies in the eigenvalue-one space. This
+proves~\eqref{eq:trial}.
+
+\subsection{Replacing the scalar potential by a magnetic field}\label{sec:stagger}
+
+At this point $F$ still contains an electric potential. We replace it by magnetic data before
+comparing energies. Denote the actual staggered field by $\omega_x e_z$ and use the letter $a_x$
+for its auxiliary amplitude. Set
+\[
+ \begin{gathered}
+ d=32/k^2,\quad a_x=\tfrac12\sqrt{d-v_x},\quad a_0=a_1,\quad a_{N+1}=a_N,\\
+ \omega_x=-(-1)^x\big((2+d)a_x+a_{x-1}+a_{x+1}\big).
+ \end{gathered}
+\]
+Let $T_x=I+(-1)^x a_x Z$ be the blocks of the positive one-particle multiplication $T_b$, and let
+$\mathcal T$ be its $m$-fold tensor product on the antisymmetric subspace. We have $a_x\le4/k$,
+$|a_x-a_{x+1}|\le 20/k^2$ by~\eqref{eq:spatial}, and $|\omega_x|\le20/k$. Put $h_b=\mathcal
+D+dI+\operatorname{diag}_x(\omega_x Z)$ with the spin identity understood. The goal is a comparison
+by \emph{congruence}, so the norm after the change of variables must also be tracked.
+
+For one particle write $T_b h_b T_b=h+R_b$. Then in quadratic form
+\begin{equation}\label{eq:scalar}
+              \pm R_b\le (W/k^2)(h+k^{-2}I).
+\end{equation}
+To prove this, the edge weights of the difference form are $T_xT_{x+1}$, including edges to the
+exterior zero values with $T_0,T_{N+1}$ given by the same rule. These differ from $I$ by at most
+$36/k^2$. The remaining multiplication at $x$ is
+\[
+ T_x\big[(2+d+\omega_x Z)T_x-T_{x-1}-T_{x+1}\big]
+ =T_x\left[v_x-d a_x^2-a_x(a_{x-1}-2a_x+a_{x+1})\right].
+\]
+Here the alternating linear terms cancel, and $d-4a_x^2=v_x$. Terms from $d a_x^2$ and from
+multiplying $a_x(a_{x-1}-2a_x+a_{x+1})$ by $T_x-I$ have norm at most $2000/k^4$. For the remaining
+scalar second difference $-a_x(a_{x-1}-2a_x+a_{x+1})$, summation by parts with the constant
+continuation of $a$ bounds the absolute form at a spinor $\psi$ by
+\[
+ (400/k^4)\|\psi\|^2+(160/k^3)\|\psi\|\|\nabla\psi\|.
+\]
+Indeed differentiate $a_x\|\psi_x\|^2$ once and use the first difference bound. The remaining
+staggered term is $(-1)^x a_x v_x Z$, with envelope bounded by $32/k^3$ and first differences by
+$560/k^4$. Pairing consecutive sites bounds its form by
+$600\|\psi\|^2/k^4+128\|\psi\|\|\nabla\psi\|/k^3$. One can append a zero spinor with the last
+envelope unchanged for an odd length. Combining these estimates, $2ab\le a^2+b^2$ and $\mathcal
+D\le h+8k^{-2}I$ proves~\eqref{eq:scalar}.
+
+We also use, for any vector $\psi$ including an extra tensor factor,
+\begin{equation}\label{eq:metric}
+ |\langle\psi,(T_b^2-I)\psi\rangle|
+ \le (W/k^2)\|\psi\|^2+(W/k)\|\psi\|\sqrt{\langle\psi,h\psi\rangle}.
+\end{equation}
+Indeed the scalar part is $a_x^2$ and the other term is $2(-1)^x a_x Z$. Pairing as above gives
+$40\|\psi\|^2/k^2+16\|\psi\|\|\nabla\psi\|/k$ for the latter. Both inequalities extend by taking
+sums over the extra coordinates.
+
+Use physical fields $b_x=\omega_x e_z+\mu f_j$ on $I_j$ and $\omega_x e_z$ elsewhere for now. Since
+adding $(2+d)m$ gives the sum of $h_b$ on the particles plus $UD+V$, define
+\[
+ \mathcal T(\mathcal H_U+(2+d)m I-E_0 I)\mathcal T
+                   =F+UD-E_0 I+V+\mathcal R .
+\]
+The required estimates are
+\begin{equation}\label{eq:remainder}
+ \|\mathcal T^2-I\|\le W^2/k,\qquad
+ \pm\mathcal R\le (W^8/k)G,\qquad
+ \|J^*\mathcal R J\|\le W^{18}/k^{7/2}.
+\end{equation}
+The global estimate alone can cost order $k^{-3}$ on the spin space. The compressed estimate gains
+an additional factor $k^{-1/2}$, which will suffice even after division by $\mu$.
+
+In first quantization write $h_i$ for $h$ acting on particle $i$, $M_i=(T_b^2)_i$ and $M_{\ne
+i}=\prod_{j\ne i}M_j$. Every such product, also the full product, differs from the identity by at
+most $W^2/k$, since $\|M_i-I\|\le9/k$ and $9m/k\le1/2$. The part beyond its linear expansion has
+norm at most $W^4/k^2$ by the binomial bound. These computations may be performed on the whole
+tensor space before restricting the resulting sum. We have
+\[
+ \mathcal R=
+ \sum_i\{(R_b)_i M_{\ne i}+h_i(M_{\ne i}-I)\}
+ +(UD-E_0 I)(\mathcal T^2-I)+\mathcal T V\mathcal T-V .
+\]
+The multipliers on different coordinates commute and the double count commutes with $\mathcal T$.
+In particular the first sum lies in form between plus and minus
+\[
+       (2W/k^2)(F+mk^{-2}I)+(W^2/k)F.
+\]
+The remaining terms are bounded in the same sense by
+$(W^2/k)(UD+E_0 I+3\|V\|I)$, since $\|\mathcal T-I\|\le W^2/k$. This proves the middle estimate
+in~\eqref{eq:remainder} by~\eqref{eq:orbitals}, \eqref{eq:exchange} and~\eqref{eq:magnetic}.
+
+\step{The compressed error} For a unit vector $v=Jz$, $\langle F\rangle_v=E_0$ and
+$\langle F^2\rangle_v=E_0^2+\|A_{\rm col}z\|^2\le W^{15}/k^3$
+by~\eqref{eq:outgoing}--\eqref{eq:double}. Thus~\eqref{eq:metric} on $h_i^{1/2}v$ for $i\ne j$
+gives
+\[
+ |\langle h_i(M_j-I)\rangle_v|
+ \le W E_0/k^2+(W/k)\sqrt{E_0\langle F^2\rangle_v}
+ \le W^{12}/k^{7/2},
+\]
+using $0\le h_i h_j\le F^2$. The higher product terms contribute at most $W^4E_0/k^2$ in total.
+Applying~\eqref{eq:metric} directly to $v$ for each factor and including the product remainder
+gives
+$|\langle\mathcal T^2-I\rangle_v|\le W^6/k^2$. The double term vanishes. The $(R_b)_i$ terms
+together cost at most $2W(E_0+m/k^2)/k^2$ and the field correction at most $3W^2\|V\|/k$. These
+bounds give the last claim of~\eqref{eq:remainder}.
+
+\subsection{Matching the lower and upper energies}\label{sec:variational}
+
+Let $M'=F+UD-E_0 I+V+\mathcal R$. We prove
+\begin{equation}\label{eq:match}
+                 |E(M')-E(M_{\rm sp})|\le W^{-3}\mu .
+\end{equation}
+\step{Lower bound} Write a unit vector as $Jz+y$ with $J^*y=0$. The coupling
+through~\eqref{eq:outgoing} obeys
+\[
+ (1-\rho)U\langle y,Dy\rangle+2\operatorname{Re}\langle y,A_{\rm col}z\rangle
+ \ge -\|A_{\rm col}z\|^2/((1-\rho)U).
+\]
+This is completion of the square on the eigenvalue-one space of $D$. The difference from using $U$
+in the denominator is at most $16m\rho\mu$ because~\eqref{eq:double} implies
+\[
+ \frac{\|A_{\rm col}\|}{\sqrt{U\mu}}\le
+  2\sqrt{m-1}+W^{24}p/\sqrt U\le\sqrt{8m},\qquad
+ \rho/(1-\rho)\le2\rho .
+\]
+Retain~\eqref{eq:separate} on $y$. On $Jz$ the cost of the remaining direct errors is at most
+$W^{30}p\mu+W^{18}/k^{7/2}$ by~\eqref{eq:logical} and~\eqref{eq:remainder}.
+
+On $y$, $V$ and $\mathcal R$ together consume at most $(W^2\mu k^2+W^8/k)\langle y,Gy\rangle$. The
+mixed terms of these operators have absolute value at most
+\[
+ 2\left(kW^2\mu + \frac{2W^8}{k^2}\right)\sqrt{\langle y,Gy\rangle},
+\]
+using $\langle Jz,GJz\rangle\le2/k^2$ and $\|G^{-1/2}\mathcal R G^{-1/2}\|\le W^8/k$
+by~\eqref{eq:remainder}. By~\eqref{eq:exchange}, $W^2\mu k^2+W^8/k\le W^{-50}/4$ and
+$kW^2\mu+2W^8/k^2\le 3W^{10}/k^2$. Completing the square uses a further $W^{-50}\langle
+y,Gy\rangle/4$ and at most $W^{75}/k^4$ scalar error. The remaining positive term is at least
+$W^{-50}\|y\|^2/(2k^2)\ge W^3\mu\|y\|^2$. This restores the missing norm when replacing $\langle
+z,M_{\rm sp}z\rangle$ by $E(M_{\rm sp})$. Dividing the accumulated errors by $\mu$ and using
+$\mu\ge W^{-4140}/k^3$ gives
+
+\[
+ W^{30}p+16W^{-7}+W^{4158}/\sqrt{k}+W^{4215}/k<W^{-3}
+\]
+since $m\le W$, $p\le W^{-512}$ and $\sqrt{k}\ge W^{100000}$.
+
+\step{Upper bound} Take a unit minimizing spin vector $z$ and $y$ from~\eqref{eq:trial}. In $Jz+y$
+the collision contribution is exactly
+\[
+ U\langle y,Dy\rangle+2\operatorname{Re}\langle y,A_{\rm col}z\rangle
+ =-U^{-1}\|A_{\rm col}z\|^2+U^{-1}\|(A_{\rm col}-A_0)z\|^2 .
+\]
+The last cost is at most $W^{49}p^2\mu$. By~\eqref{eq:trial} the free energy on $y$ costs at most
+$W^{16}\mu/\sqrt k$, discarding $-E_0\|y\|^2$. The cost of terms of $V$ involving $y$ is at most
+$W^2\mu(2\|y\|+\|y\|^2)$. The total $\mathcal R$ contribution is bounded by
+\[
+ W^{18}/k^{7/2}+W^{26}\mu/k+4W^{17}\sqrt\mu/k^2
+\]
+by~\eqref{eq:trial}, \eqref{eq:remainder}. Finally the squared norm is $1+\|y\|^2$, so to compare
+the quotient with $E(M_{\rm sp})$ one may add $W^3\mu\|y\|^2$ to the error. For clarity, $\|y\|\le
+W^{10}/k$ by~\eqref{eq:exchange}, \eqref{eq:trial}. Dividing all costs including~\eqref{eq:logical}
+by $\mu$ gives at most
+\[
+ \begin{aligned}
+ &W^{30}p+W^{49}p^2+(W^{16}+W^{4158}+4W^{2087})/\sqrt k\\
+ &\qquad +(3W^{12}+W^{26})/k+W^{23}/k^2 < W^{-3}.
+ \end{aligned}
+\]
+This proves~\eqref{eq:match}.
+
+\step{The physical Rayleigh quotient} Because $\mathcal T$ is invertible, the physical energy after
+the scalar shift is the minimum of $\langle v,M'v\rangle/\langle v,\mathcal T^2v\rangle$. Its
+difference from $E(M')$ is at most $2W^2|E(M')|/k$ by~\eqref{eq:remainder}, for either sign of
+$E(M')$, just as in~\eqref{eq:expansion}. Since $|E(M')|\le(W^3+W^{-3})\mu$, we obtain
+\begin{equation}\label{eq:physical}
+ |E_m(\mathcal H_U)+(2+d)m-E_0+(m-1)\mu-\mu E(H_{\rm spin})|
+                           \le 2W^{-3}\mu .
+\end{equation}
+This proves the necessary comparison without an asymptotic remainder.
+
+\subsection{Rational fields and thresholds}\label{sec:rational}
+
+All $r_i,w_i,R_i,g,\tau,\lambda,b_e(x),S,d$ are rational. Products and sums of these polynomially
+many polynomial-bit rationals have polynomial bit size. The matrix $h$ is rational. To approximate
+$E_0$ sum the lowest $m$ eigenvalues to the required accuracy by bisection on $[0,6]$ with exact
+inertia counts. For example the signs of the successive leading principal determinants of $h-tI$
+give the Sturm count away from zeros by tridiagonal elimination. At a zero use the signs just to
+one side, from the first nonzero Taylor coefficients of the determinant polynomials. These
+polynomials satisfy the two-step determinant recurrence. Clearing common denominators and the
+determinant expansion bound all bit lengths polynomially. The one-particle eigenvectors are only
+used in the proof.
+
+Put $q=W^{-4200}/k^3\le\mu$. Compute a rational $\mu_*>0$ within $\varepsilon q/(100W^3)$ of $\mu$,
+and a rational $c$ within $\varepsilon q/100$ of $(2+d)m-E_0+(m-1)\mu$. Output rational fields
+within total component error $\varepsilon q/100$ of their ideal values. Bisection of the square
+roots and approximation of fixed $U$ suffice. The field error bounds the operator error since the
+on-site Pauli terms act by zero on zero and double occupations and have norm one on single
+occupations. As $|E(H_{\rm spin})|\le W^3$, \eqref{eq:physical} gives~\eqref{eq:simulation}, with
+slack. The maximum field norm is at most $22/k\le N^{-1+\eta}$ by $N\le W^2 k$ and $k^\eta\ge
+W^{200000}$. This proves Lemma~\ref{lem:hub}.\hfill$\square$
+
+\section{Decision problems and QMA membership}\label{sec:electron}
+
+\subsection{Thresholds at fixed repulsion}\label{sec:fixed}
+Apply Lemma~\ref{lem:hub} to the $s=1$ family of~\cite{PW}, recovered in
+Section~\ref{sec:decision}, with $B=5$, thresholds $\alpha<\beta$ and
+$\varepsilon=\min(1,\beta-\alpha)/8$. By~\eqref{eq:simulation} take
+\[
+ a=\mu_*(\alpha+\varepsilon)-c,\qquad b=\mu_*(\beta-\varepsilon)-c .
+\]
+Then $b-a\ge3\mu_*(\beta-\alpha)/4$. By~\eqref{eq:exchange} and the rounding
+bound, $\mu_*^{-1}$ is polynomial in the spin input length, and $N\ge m$.
+The gap is therefore inverse polynomial in $N$. The particle count is the
+number of spins in the input. As $m$ grows, $L\to\infty$ and
+$m/N=m/(2L(m+1)-1)<1/(2L)$. This proves hardness in Theorem~\ref{thm:hub}.
+
+\subsection{Half filling with growing repulsion}\label{sec:half}
+
+\begin{corollary}\label{cor:half}
+For each fixed $a>0$ there exists a fixed integer $C$ such that the half-filled
+problem with $m=N$, hopping one, $U=N^C$ and $\max_x\|b_x\|_2\le N^{-a}$
+is QMA-complete.
+\end{corollary}
+
+\begin{proof}[Proof of hardness]
+This is the large-repulsion superexchange construction of~\cite{SV} applied to
+the spin path of~\cite{PW}. Choose the hard antiferromagnet with field bound five
+and gap at least $N^{-b}$, increasing the fixed integer $b\ge1$ to absorb constants.
+Let $V$ be the hopping with its minus sign and $W_f$ the magnetic term with the
+spin fields. On the half-filled sector take $t=U^{-1}$. With the fields divided
+by $U$ the physical Hamiltonian is $U(D+tV+t^2 W_f)$.
+
+The kernel of $D$ consists of states with one electron per site. One hop produces
+a hole and a double at cost one in $D$. Only a hop back along the same bond can
+return to the kernel. Each of the two double sites receives $-\sqrt{2}$ times
+the singlet contraction, as in~\eqref{eq:outgoing}. Their contributions sum to
+$4P_e=I-\sigma_e\cdot\sigma_{e+1}$ in the hopping square. Thus~\eqref{eq:schur}
+gives $S_2=H_{\rm spin}-(N-1)I$. By~\eqref{eq:expansion} with $B=10N$,
+\[
+ |U E_N(\mathcal H_U)-E(H_{\rm spin})+N-1|\le 8(80N)^3/U .
+\]
+Taking $C=b+\lceil a\rceil+36$ ensures $t\le 1/(160N)$, error less than
+$N^{-b}/8$ and $5/U\le N^{-a}$ for $N\ge2$. Subtract $N-1$ from both spin
+thresholds, widen by $N^{-b}/8$ on each side and divide by $U$. The gap remains
+inverse polynomial.
+\end{proof}
+
+\subsection{Membership}\label{sec:membership}
+
+On the electron path order the $2N$ modes by site and then spin. Fermionic hopping
+across modes $i<j$ contributes the parity of the intervening occupations. The sum of
+the two hopping directions before the overall minus sign is
+\[
+ \frac{X_iX_j+Y_iY_j}{2}\prod_{i<r<j} Z_r .
+\]
+These strings have bounded length. The on-site spin terms act as Pauli matrices on
+single occupations and vanish on a hole or a double. To select charge $m$, let
+$\widehat n$ be the total occupation and add $Q(\widehat n-mI)^2$ with $Q$ larger
+than twice an upper bound on the full-space norm plus one. The Hamiltonian conserves
+charge. Every wrong sector therefore has energy above the desired sector, and the
+penalty adds only polynomially many Pauli coefficients of polynomial size. This
+penalty is used only by the verifier.
+
+In either model approximate fixed coefficients by rationals with total operator
+error at most one eighth of the gap and widen the thresholds by this allowance.
+Write the result as $H=\sum_i a_i P_i$ with Pauli products $P_i$, including the
+identity, and put $M=\sum_i|a_i|$. Handle $M=0$ directly and use the norm bound
+and the promise to decide cases with thresholds outside $[-M,M]$.
+
+Sample $i$ with probability $|a_i|/M$ and accept on outcome
+$-\operatorname{sign}(a_i)$ of $P_i$. The acceptance operator is $(I-H/M)/2$.
+Approximate the distribution by dyadics with total error less than one eighth of
+the resulting inverse-polynomial acceptance gap. Repeat on polynomially many witness
+registers and compare the empirical mean to the original acceptance midpoint.
+A product of optimal witnesses gives completeness. The test is diagonal in a
+product eigenbasis of the individual acceptance operators. On each product
+eigenvector the outcomes are independent and their probabilities are at most the
+optimal single-register probability. The Chernoff bound gives soundness on all
+these eigenvectors and hence also on entangled witnesses. Polynomial time caps may
+be imposed off the promise. This completes the proofs of Theorems~\ref{thm:xxz}
+and~\ref{thm:hub} and Corollary~\ref{cor:half}.
+
+\subsection{Fixed real couplings}\label{sec:effective}
+
+The analytic estimates apply to every real $s$. To see the issue with an
+unrestricted fixed coupling, take a noncomputable $s<-1$. At zero field each
+bond has minimum $s$ attained simultaneously by all spins up, so $E=(N-1)s$.
+A QMA verifier would make $s$ computable. Indeed, one can approximate its maximum
+acceptance to constant precision by exhaustive finite matrix computations.
+Start with a hardwired integer interval containing $s$ and take a grid of spacing
+$1/(N-1)$. Test adjacent grid points multiplied by $N-1$ as thresholds, for
+arbitrarily large $N$. The threshold separation is one. A \yes{} answer excludes
+energies at or above the higher threshold and a \no{} answer excludes energies at
+or below the lower one. Either answer is harmless inside the gap. This brackets
+$s$ to width at most $2/(N-1)$, a contradiction.
+
+\section{Scope and finite checks}\label{sec:checks}
+
+The hard instances use vector fields and an inverse-polynomial promise gap in total
+energy. The argument leaves open fixed repulsion at half filling, minimization over
+unrestricted particle numbers, and vanishing absolute fields at general XXZ
+anisotropy. It gives no claim for the one-component Bose--Hubbard chain.
+The polynomial lengths in these reductions have large exponents.
+
+The companion program \texttt{verify.py} checks the following finite calculations
+in exact arithmetic.
+
+\step{Spin chains}
+It checks the two-spin spectrum and centered Gram matrix, the square of the
+oriented triple, signed planar frames, five mediator examples, the dimer response,
+a symbolic fourth-order bond and a two-bond example with a shared terminal.
+It tests the eight data eigenvectors and the distinctness of the 64 moment nodes
+and $16\,384$ interpolation nodes. For short XXZ paths it checks extensions,
+pivots, minors and field coefficients. The $13$- and $17$-site tests also examine
+bit-string energies, hopping signs, all logical exterior sectors and center
+lowering and occupation on disjoint supports. The two $139\,297$-site tests
+evaluate scalar sums, field bounds, offsets and thresholds.
+
+\step{Electrons}
+For two, three and four particles the program checks the cut identity and outgoing
+hopping amplitudes on reflection-invariant test spaces. These need not be the
+lowest orbitals. It also checks the ideal contact Gram matrix and the half-filled
+hopping square. On paths of $79$ and $137$ sites it checks the spatial construction,
+Sturm counts, contact profiles and trial extensions. A symbolic single-row test
+and a four-site two-particle calculation check the magnetic congruence. The last
+checks compare powers in the final error and rounding estimates.
+
+The uniform estimates, in particular the separation of the complementary space,
+the variational comparison at fixed $U$, and the complexity and soundness arguments
+are analytic. The program neither constructs the full many-body instances at the
+sufficient scales nor formally verifies the theorems.
+
+\section*{Author contributions and use of AI}
+Peiwei Wu and Qian Peng conceived the research program, formulated the algorithmic framework and proof strategy, reviewed the manuscript, and take full responsibility for its content. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript preparation and editing.
+
+\clearpage
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0.4em}
+
+\bibitem{ARS}
+J.~Agerskov, R.~Reuvers and J.~P.~Solovej.
+\href{https://arxiv.org/abs/2509.00536}{Ground state energy of dilute Fermi gases in 1D}.
+\emph{arXiv:2509.00536} (2025, revised 2026).
+
+\bibitem{BP}
+S.~Basak and H.~Pu.
+\href{https://doi.org/10.1103/PhysRevA.108.063315}{Generalized effective spin-chain formalism for strongly interacting spinor gases in optical lattices}.
+\emph{Physical Review A} \textbf{108} (2023), no.~6, article 063315.
+
+\bibitem{GKR}
+S.~Gharibian, G.~Karaiskos and D.~Rudolph.
+\href{https://arxiv.org/abs/2612.40049}{The Local Hamiltonian problem on a line of qubits is QMA-complete}.
+\emph{arXiv:2612.40049} (2026).
+
+\bibitem{HNN}
+S.~Hallgren, D.~Nagaj and S.~Narayanaswami.
+\href{https://doi.org/10.26421/QIC13.9-10-1}{The local Hamiltonian problem on a line with eight states is QMA-complete}.
+\emph{Quantum Information and Computation} \textbf{13} (2013), nos.~9--10, 721--750.
+
+\bibitem{KKR}
+J.~Kempe, A.~Kitaev and O.~Regev.
+\href{https://doi.org/10.1137/S0097539704445226}{The complexity of the local Hamiltonian problem}.
+\emph{SIAM Journal on Computing} \textbf{35} (2006), no.~5, 1070--1097.
+
+\bibitem{PW}
+Q.~Peng and P.~Wu.
+\emph{QMA-completeness of uniform Heisenberg chains with vanishing field perturbations}.
+Zenodo (2026). \href{https://doi.org/10.5281/zenodo.25645967}{doi:10.5281/zenodo.25645967}.
+
+\bibitem{SV}
+N.~Schuch and F.~Verstraete.
+\href{https://doi.org/10.1038/nphys1370}{Computational complexity of interacting electrons and fundamental limitations of density functional theory}.
+\emph{Nature Physics} \textbf{5} (2009), no.~10, 732--735.
+
+\bibitem{V}
+A.~G.~Volosniev, D.~V.~Fedorov, A.~S.~Jensen, M.~Valiente and N.~T.~Zinner.
+\href{https://doi.org/10.1038/ncomms6300}{Strongly interacting confined quantum systems in one dimension}.
+\emph{Nature Communications} \textbf{5} (2014), article 5300.
+
+\end{thebibliography}
+\end{document}

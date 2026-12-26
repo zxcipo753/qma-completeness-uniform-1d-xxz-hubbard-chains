@@ -1,0 +1,42 @@
+{
+  "title": "QMA-completeness of uniform XXZ chains and dilute repulsive Fermi-Hubbard chains",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-26",
+  "version": "v1.0.0",
+  "creators": [
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    },
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    }
+  ],
+  "description": "<p>We prove QMA-completeness of estimating the total ground energy of an open spin-1/2 Fermi-Hubbard chain with unit hopping and any fixed polynomial-time computable repulsion U &gt; 0. The input specifies the particle number m. The hard instances have m/N tending to zero, and the only site-dependent terms are magnetic fields of norm at most N<sup>−1+η</sup> for any fixed rational 0 &lt; η ≤ 1. We obtain the exchange energy at fixed repulsion from a lower bound and a matching trial state that extends the singlet amplitude away from contact. A staggered magnetic field produces the spatial confinement.</p><p>We also prove QMA-completeness for the uniform XXZ bond XX + YY + s ZZ at every fixed polynomial-time computable real anisotropy s with bounded local fields. For s ≥ −1 the fields can be confined to a ball of radius N<sup>−2+η</sup> about the longitudinal field (0, 0, −2(1+s)) for any fixed rational 0 &lt; η ≤ 2. This extends the two isotropic cases and gives a bounded-field result for the XY chain. Both reductions have inverse-polynomial promise gaps.</p>",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "QMA-completeness",
+    "local Hamiltonian problem",
+    "Fermi-Hubbard model",
+    "XXZ chain",
+    "magnetic fields",
+    "quantum complexity"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/qma-completeness-uniform-1d-xxz-hubbard-chains",
+      "scheme": "url",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.5281/zenodo.25645967",
+      "scheme": "doi",
+      "relation": "cites",
+      "resource_type": "publication-preprint"
+    }
+  ]
+}

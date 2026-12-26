@@ -1,0 +1,41 @@
+cff-version: "1.2.0"
+message: "Please cite the preprint when using the results or the verification script."
+type: software
+title: "QMA-completeness of uniform XXZ chains and dilute repulsive Fermi-Hubbard chains"
+authors:
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+  - family-names: Peng
+    given-names: Qian
+    email: zxcipo753@gmail.com
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+version: "v1.0.0"
+date-released: "2026-12-26"
+repository-code: "https://github.com/zxcipo753/qma-completeness-uniform-1d-xxz-hubbard-chains"
+license: MIT
+keywords:
+  - QMA-completeness
+  - local Hamiltonian problem
+  - Fermi-Hubbard model
+  - XXZ chain
+  - magnetic fields
+  - quantum complexity
+preferred-citation:
+  type: unpublished
+  status: preprint
+  title: "QMA-completeness of uniform XXZ chains and dilute repulsive Fermi-Hubbard chains"
+  authors:
+    - family-names: Wu
+      given-names: Peiwei
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+    - family-names: Peng
+      given-names: Qian
+      email: zxcipo753@gmail.com
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+  year: 2026
+  month: 12
+  date-released: "2026-12-26"
+  version: "v1.0.0"
+  url: "https://github.com/zxcipo753/qma-completeness-uniform-1d-xxz-hubbard-chains"
+  license: CC-BY-4.0
