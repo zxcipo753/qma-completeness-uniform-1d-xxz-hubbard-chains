@@ -8,9 +8,8 @@ authors:
     orcid: "https://orcid.org/0009-0008-3096-1669"
   - family-names: Peng
     given-names: Qian
-    email: zxcipo753@gmail.com
+    email: qianpeng@student.unimelb.edu.au
     orcid: "https://orcid.org/0009-0009-2486-2485"
-version: "v1.0.0"
 date-released: "2026-12-26"
 repository-code: "https://github.com/zxcipo753/qma-completeness-uniform-1d-xxz-hubbard-chains"
 license: MIT
@@ -31,11 +30,10 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0008-3096-1669"
     - family-names: Peng
       given-names: Qian
-      email: zxcipo753@gmail.com
+      email: qianpeng@student.unimelb.edu.au
       orcid: "https://orcid.org/0009-0009-2486-2485"
   year: 2026
   month: 12
   date-released: "2026-12-26"
-  version: "v1.0.0"
   url: "https://github.com/zxcipo753/qma-completeness-uniform-1d-xxz-hubbard-chains"
   license: CC-BY-4.0

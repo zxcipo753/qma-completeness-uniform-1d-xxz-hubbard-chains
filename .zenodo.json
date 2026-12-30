@@ -3,7 +3,6 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-26",
-  "version": "v1.0.0",
   "creators": [
     {
       "name": "Wu, Peiwei",
@@ -14,7 +13,7 @@
       "orcid": "0009-0009-2486-2485"
     }
   ],
-  "description": "<p>We prove QMA-completeness of estimating the total ground energy of an open spin-1/2 Fermi-Hubbard chain with unit hopping and any fixed polynomial-time computable repulsion U &gt; 0. The input specifies the particle number m. The hard instances have m/N tending to zero, and the only site-dependent terms are magnetic fields of norm at most N<sup>−1+η</sup> for any fixed rational 0 &lt; η ≤ 1. We obtain the exchange energy at fixed repulsion from a lower bound and a matching trial state that extends the singlet amplitude away from contact. A staggered magnetic field produces the spatial confinement.</p><p>We also prove QMA-completeness for the uniform XXZ bond XX + YY + s ZZ at every fixed polynomial-time computable real anisotropy s with bounded local fields. For s ≥ −1 the fields can be confined to a ball of radius N<sup>−2+η</sup> about the longitudinal field (0, 0, −2(1+s)) for any fixed rational 0 &lt; η ≤ 2. This extends the two isotropic cases and gives a bounded-field result for the XY chain. Both reductions have inverse-polynomial promise gaps.</p>",
+  "description": "<p>For any fixed rationals 0 ≤ ν &lt; 3/2 and ξ &gt; 2ν, deciding the total ground energy of an open spin-1/2 Fermi-Hubbard chain is QMA-complete with unit hopping, fixed polynomial-time computable repulsion U &gt; 0, fields of norm at most N<sup>−ν</sup> and promise gap at least N<sup>−ξ</sup>. For any fixed rationals δ &gt; 0 and ω &gt; 2ν/3, the specified particle count can be restricted to 2 ≤ m ≤ min(N,N<sup>δ</sup>) and all magnetic fields beyond site N<sup>ω</sup> can be set to zero. The construction uses a finite-volume exchange comparison and an oscillating magnetic field with a correction computed from the distribution of ordered positions.</p><p>For an open qubit chain with uniform bond XX + YY + s ZZ and any fixed polynomial-time computable real anisotropy s, the problem is QMA-complete with any fixed rational field bound strictly above 2(1+s) for s ≥ −1 or 2√(s²−1) for s &lt; −1. For s ≥ −1, the fields may lie within N<sup>−2+η</sup> of (0,0,−2(1+s)) for any fixed rational 0 &lt; η ≤ 2. The inputs list rational vector fields explicitly and the promise gap is inverse polynomial in total energy.</p><p>Correspondence to Qian Peng (qianpeng@student.unimelb.edu.au).</p>",
   "access_right": "open",
   "license": "cc-by-4.0",
   "keywords": [
@@ -38,5 +37,7 @@
       "relation": "cites",
       "resource_type": "publication-preprint"
     }
-  ]
+  ],
+  "notes": "First released December 26, 2026 (10.5281/zenodo.25646851). The first release gives the dilute Hubbard field bound N^(−1+η) for 0 < η ≤ 1. This source revision strengthens the field, energy and support bounds, quantifies dilution and sharpens the constant bound for strong XXZ attraction.",
+  "version": "1.0.1"
 }

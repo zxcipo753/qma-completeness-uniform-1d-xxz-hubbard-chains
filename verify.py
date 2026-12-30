@@ -176,6 +176,8 @@ def planar_block():
     assert reps[2]==reps[3]
     # Test all three logical directions, including the orientation invariant.
     triple = s.trace(reps[0]*reps[2]*reps[1])/(2*s.I)
+    # This expression is positive for r>1, fixing the orientation.
+    assert s.cancel(triple-s.sqrt(2)*r*(r**2-1)*(r**2+1)**2/(2*D**2))==0
     assert s.cancel(triple**2-w*(u**2-cross**2))==0
     print("PASS  XY doublet kernel, spectrum, 16 Gram entries and oriented volume")
 
@@ -631,7 +633,7 @@ def hubbard_profile(m,k,L):
             want=(tau*d+(outer if d==1 else 0)) if x==centers[j] else (
                 -tau if abs(x-centers[j])==2*L and x in centers else 0)
             assert y==want
-    # Exact inertia at two trial scales in (34). Count negative pivots
+    # Exact inertia at two trial scales. Count negative pivots
     # using the tridiagonal Sturm sequence. These tests use short wells
     # and check both counts directly, without the large parameter bound.
     def below(t):
@@ -683,7 +685,14 @@ def hubbard_profile(m,k,L):
 
 
 def magnetic_transform():
-    # A symbolic interior row and boundary-compatible edge weights.
+    # General row identity including exterior edges, followed by its
+    # alternating special case and a complete two-particle check.
+    a,left,right,d=s.symbols("a left right d",real=True)
+    omega=-(2+d)*a+left+right
+    for sign in (-1,1):
+        t=1+sign*a
+        assert s.expand(t**2*(2+d+sign*omega)
+                        -t*(2+sign*(left+right))-t*(d+a*omega))==0
     a,l,r,d=s.symbols("a l r d",real=True)
     for sign in (-1,1):
         t=1+sign*a
@@ -739,34 +748,214 @@ def magnetic_transform():
     print("PASS  symbolic alternating cancellation, both ends and full two-electron congruence")
 
 
-def exponent_checks():
-    """Bound sums of powers of W by their largest monomial times
-    the sum of coefficients. W >= 2^40, R=sqrt(k) >= W^100000.
+def constant_ratio():
+    from fractions import Fraction as F
+    for a,critical in [(F(5,4),F(1,2)),(F(13,12),F(2,3)),(F(41,40),F(4,5))]:
+        assert critical+1/critical==2*a
+        r=critical-F(1,1024)
+        k=32
+        assert r**k<=F(1,2)
+        assert 1-2*a/(r+1/r)>=F(1,2*k**4)
+        cap=2*(a-critical)+F(1,64)
+        fields=[2*(a-r),2*(a-1/r),2*a-r-1/r,a-1/r]
+        assert max(map(abs,fields))+F(2,k*k)<=cap
+    print("PASS  attractive constant-ratio profiles and strict field margins")
+
+
+def periodic_slope():
+    # Exercise incomplete periods and both endpoint edges.
+    from fractions import Fraction as F
+    for period in (4,8,12,32):
+        slopes=[F(4*min(x,period-x),period)-1 for x in range(period)]
+        r=[F(0)]
+        for t in slopes:
+            r.append(r[-1]+t)
+        assert r[-1]==0 and max(map(abs,r))<=period
+        assert all(abs(t-slopes[j-1])==F(4,period) for j,t in enumerate(slopes))
+        kappa=sum(t*t for t in slopes)/period
+        assert kappa==F(1,3)+F(8,3*period**2)
+        k=128*period**2
+        n=2*period+3
+        d=F(32,k*k)
+        env=[F(9,k)+F(j,k*k) for j in range(n)]
+        env=[env[0]]+env+[env[-1]]
+        a=[r[i%period]*x for i,x in enumerate(env)]
+        omega=[-(2+d)*a[x]+a[x-1]+a[x+1] for x in range(1,n+1)]
+        assert max(map(abs,omega))<=F(200,k*period)
+        u=[F(0)]+[F((j*j+3)%17,19) for j in range(n)]+[F(0)]
+        da=[y-x for x,y in zip(a,a[1:])]
+        lhs=-sum(a[x]*omega[x-1]*u[x] for x in range(1,n+1))
+        rhs=d*sum(x*x*y for x,y in zip(a,u))
+        rhs+=sum(v*v*u[x]+a[x+1]*v*(u[x+1]-u[x]) for x,v in enumerate(da))
+        assert lhs==rhs
+        osc=sum((slopes[x%period]**2-kappa)*env[x]**2*u[x] for x in range(n+1))
+        assert abs(osc)<=period*sum(abs(env[x+1]**2*u[x+1]-env[x]**2*u[x])
+                                     for x in range(n+1))
+    print("PASS  periodic slopes, incomplete periods and summation by parts")
+
+
+def calibration():
+    """Use the two lowest orbitals of a four-site Dirichlet chain.
+    Compare prefix determinants with enumeration and the predicted
+    correction with the full two-particle compression.
     """
+    n=4
+    f=(1+s.sqrt(5))/2
+    U=s.Matrix([[1,f],[f,1],[f,-1],[1,-f]])
+    norm=2*(1+f*f)
+    h=s.diag(*[2]*n)
+    for i in range(n-1):
+        h[i,i+1]=h[i+1,i]=-1
+    eig=s.diag(2-f,3-f)
+    equal(h*U,U*eig)
+    equal(U.T*U,norm*s.eye(2))
+    Pi=(U*U.T/norm).applyfunc(s.radsimp)
+    E0=s.trace(eig)
+    z=s.Symbol('z')
+    amp={x:s.radsimp(U[list(x),:].det()/norm) for x in it.combinations(range(n),2)}
+    pos=s.zeros(2,n)
+    prev=[0,0]
+    for x in range(n):
+        prefix=s.diag(*[int(i<=x) for i in range(n)])
+        gen=s.Poly((s.eye(n)+(z-1)*prefix*Pi).det(method='berkowitz').expand(),z)
+        direct=sum(v**2*z**sum(i<=x for i in K) for K,v in amp.items())
+        assert s.expand(gen.as_expr()-direct)==0
+        for j in range(2):
+            c=sum(gen.nth(k) for k in range(j+1,n+1))
+            pos[j,x]=s.expand(c-prev[j])
+            prev[j]=c
+    equal(pos*s.ones(n,1),s.ones(2,1))
+    wells=s.Matrix([[1,0],[1,0],[0,1],[0,1]])
+    P=pos*wells
+    assert P[0,1]>0 and P[1,0]>0
+    assert min(P[0,0],P[1,1])>s.Rational(3,4)
+    H=s.diag(0,s.Rational(1,2),2,5)
+    for b in (1,3,13):
+        approx=(s.eye(4)+H**b).inv()
+        assert max(map(abs,approx-s.diag(1,1,0,0)))<=s.Rational(1,2**b)
+    d=s.Rational(1,32)
+    a=[s.Rational(i,64) for i in (0,-1,-1,0,0,-1)]
+    om=[-(2+d)*a[i]+a[i-1]+a[i+1] for i in range(1,n+1)]
+    D=s.diag(*a[1:-1])
+    O=s.diag(*om)
+    h1=kron(h,I)
+    A=kron(D,Z)
+    one=s.eye(2*n)
+    T=one+A
+    hb=h1+d*one+kron(O,Z)
+    R=T*hb*T-h1
+    scalar=d*s.eye(n)+2*D*O+D*(h+d*s.eye(n))*D
+    q=(s.eye(n)+D**2)*O+2*d*D
+    equal(R-h1*A-A*h1,kron(scalar,I)+kron(q,Z))
+    beta0=s.expand(s.trace(Pi*scalar))
+    beta=(pos*q*s.ones(n,1)).applyfunc(s.expand)
+    gamma=(-P.inv()*beta).applyfunc(s.radsimp)
+    assert beta!=s.zeros(2,1)
+    J=s.zeros((2*n)**2,4)
+    for (x,y),v in amp.items():
+        for i,j in it.product(range(2),repeat=2):
+            l,r=2*x+i,2*y+j
+            J[l*2*n+r,2*i+j]=v/s.sqrt(2)
+            J[r*2*n+l,2*i+j]=-v/s.sqrt(2)
+    equal(J.T*J,s.eye(4))
+    def lift(H):
+        return kron(H,one)+kron(one,H)
+    # Keep R exactly and independently form the first metric terms.
+    lin=lift(R)+2*(kron(h1,A)+kron(A,h1))-2*E0*lift(A)
+    expected=beta0*s.eye(4)+beta[0]*kron(Z,I)+beta[1]*kron(I,Z)
+    equal(J.T*lin*J,expected)
+    correction=lift(kron(s.diag(*(wells*gamma)),Z))
+    equal(J.T*(lin+correction)*J,beta0*s.eye(4))
+    print("PASS  occupied filter, prefix probabilities, linear error and well calibration")
+
+
+def field_free_tail():
+    """Solve the outer arm with an arbitrary length of unprogrammed sites.
+    Keep the interface hopping in the tridiagonal elimination.
+    """
+    from fractions import Fraction as F
+    k,L=4,10
+    rs=[]
+    for i in range(1,L+1):
+        x=F(min(i,L+1-i,k),k)
+        rs.append(1-(3*x*x-2*x**3)/k)
+    w,R=[F(1)],[F(0)]
+    for r in rs*2:
+        w.append(w[-1]*r)
+        R.append(R[-1]+1/(w[-1]*w[-2]))
+    d=F(32,k*k)
+    assert 1/rs[-1]-1<=d/2
+    arm=[1/r+t for r,t in zip(rs*2,(rs*2)[1:])]
+    for extra in (0,1,2,11,53):
+        diag=arm+[2+d]*extra
+        for j in range(len(diag)-2,-1,-1):
+            diag[j]-=1/diag[j+1]
+        vals=[F(1)]
+        for pivot in diag:
+            assert pivot>0
+            vals.append(vals[-1]/pivot)
+        vals.append(F(0))
+        tau=rs[0]-vals[1]
+        assert 0<tau<=1/R[-1]
+        assert (tau==1/R[-1])==(not extra)
+        for j in range(2*L+1):
+            assert vals[j]==w[j]*(1-tau*R[j])
+        assert d*sum(x*x for x in vals[2*L:])<=2*tau
+        q=1-F(1,k)
+        for E in [F(0),d/4,d/2]:
+            z=[F(0),F(1)]
+            for _ in range(extra):
+                z.append((2+d-E)*z[-1]-z[-2])
+            assert all(abs(x)<=q*abs(y) for x,y in zip(z,z[1:]))
+    for ell in (4,8,16):
+        n=3*ell-1
+        r=[0]
+        for x in range(n+1):
+            j=(x-n+ell//4)%ell
+            r.append(r[-1]+F(4*min(j,ell-j),ell)-1)
+        assert r[n]==r[n+1]==0
+        a=[v*F(x+1,256) for x,v in enumerate(r)]+[0]*7
+        assert all((2+d)*a[i]-a[i-1]-a[i+1]==0 for i in range(n+1,len(a)-1))
+    for nu,xi,omega,delta in [(0,F(1,20),F(1,100),1),(1,F(201,100),F(3,4),F(1,4)),
+                               (F(149,100),3,1,F(1,50))]:
+        t=(2*F(nu)/3+min(1,omega,F(xi)/3))/2
+        eta=min(F(3,2)-nu/t,xi/t-3,omega/t-1,delta)
+        assert 0<eta<=F(3,2)
+        power=2*(-(-4500//eta))
+        assert power*(F(3,2)-nu/t)>=9000>2204
+        assert power*(xi/t-3)>=9000>4141
+        assert power*(omega/t-1)>=9000>2
+        assert power*delta>=9000>1
+    print("PASS  field-free interval, response, decay, interface and parameter choices")
+
+
+def exponent_checks():
+    """Compare integer exponents for W >= 2^40, sqrt(k) >= W^3000."""
     def check(terms,target,extra_factor=1):
-        # terms are (positive integer coefficient, exponent of W).
         leading=max(p for c,p in terms)
         assert all(c>0 for c,p in terms)
         assert leading < target
         assert extra_factor*sum(c for c,p in terms) < 2**40
     p=-512
-    invR=-100000
+    invR=-3000
+    chi=-2200
+    alpha=chi+invR
     # mu <= W^8 / k^3, mu >= W^-4140 / k^3.
     check([(2,4+2*p)],-40,2)
     check([(1,-50)],-40,4)
-    check([(1,10+2*invR),(1,8+2*invR)],-50,4)
-    direct=[(1,30+p),(1,18+4140+invR)]
-    lower=direct+[(16,-7),(1,75+4140+2*invR)]
+    check([(1,10+2*invR),(1,10+alpha)],-50,4)
+    direct=[(1,30+p),(1,20+4140+2*chi)]
+    lower=direct+[(16,-7),(1,75+4140+2*chi)]
     check(lower,-3)
-    # ||y||^2 <= W^20/R^5, so ||y|| <= W^10/R^2.
     y=10+2*invR
     upper=direct+[(1,49+2*p),(1,16+invR),(2,2+y),(1,2+2*y)]
-    upper+=[(1,26+2*invR),(4,17+2070+invR),(1,3+2*y)]
+    upper+=[(1,28+alpha),(4,19+2070+chi),(1,3+2*y)]
     check(upper,-3)
-    check([(2,5+2*invR),(2,2+2*invR)],-3)
-    # 2 W^-3 + (3/100) W^-1 < (99/100) W^-1.
+    check([(2,5+alpha),(2,2+alpha)],-3)
     check([(200,-3)],-1)
-    check([(22,2)],200000)
+    # Multiply the calibration and programmed fields by k*ell.
+    check([(2,6+2*chi+2*invR),(1,9+chi+3*invR),(1,-4200+chi+3*invR)],0)
+    check([(202,2200+3)],9000)
     assert 8*80**3*8<2**(36-3)
     print("PASS  scalar lower, upper, normalization, rounding and field budgets")
 
@@ -791,6 +980,10 @@ if __name__ == '__main__':
     hubbard_profile(3,4,10)
     hubbard_profile(2,9,23)
     magnetic_transform()
+    constant_ratio()
+    periodic_slope()
+    calibration()
+    field_free_tail()
     exponent_checks()
     print("All finite checks passed.")
 
